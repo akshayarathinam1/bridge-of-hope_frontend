@@ -1,98 +1,192 @@
 'use client';
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import SectionLabel from "@/components/ui/SectionLabel";
 import {
-  FiArrowRight,
   FiArrowLeft,
-  FiCheck,
   FiX,
-  FiDownload,
-  FiPrinter,
-  FiShield,
   FiLock,
-  FiSmartphone,
-  FiCreditCard,
-  FiFileText,
-  FiPhone,
-  FiCheckCircle,
+  FiAlertCircle,
 } from "react-icons/fi";
-import { FaWhatsapp } from "react-icons/fa6";
 import { SITE_IMAGES } from '@/lib/images';
+import { apiMutate } from "@/lib/api";
+import { friendlyPaymentError, NETWORK_ERROR_MESSAGE, VERIFY_ERROR_MESSAGE } from "@/lib/paymentErrors";
+import { isValidEmail, rememberReceiptEmail, suggestEmailFix } from "@/lib/emailCheck";
+import { digitsOnly, lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from "@/lib/inputFilters";
+import { isBankTransferMode } from "@/lib/payments";
+import BankTransferDetails from "@/components/sections/BankTransferDetails";
+import type { BankTransferResponse, CreateOrderResponse, VerifyResponse } from "@/types/api";
 
+/* `id` is the backend campaign slug (see seed_dev.py and the admin dashboard's causes). */
 const CAUSES = [
-  { id: "child-education", label: "Child Education" },
-  { id: "child-care", label: "Child Care" },
-  { id: "senior-care", label: "Elderly Care" },
+  { id: "education", label: "Child Education" },
+  { id: "child-orphan-care", label: "Child Care" },
+  { id: "elderly-care", label: "Elderly Care" },
   { id: "medical-support", label: "Medical Support" },
-  { id: "where-needed", label: "Where Most Needed" },
+  { id: "social-services", label: "Social Service" },
 ];
 
 const QUICK_AMOUNTS = [500, 1000, 2500, 5000];
+const MIN_AMOUNT = 100;
+const MAX_AMOUNT = 10_00_000;
+const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
-type Step = "step1" | "step2" | "step3" | "gateway" | "success" | "failed";
+type Step = "step1" | "step2" | "bank" | "failed";
 
-interface DonationImpactCardProps {
-  embedded?: boolean;
-}
+export default function DonationImpactCard() {
+  const router = useRouter();
 
-export default function DonationImpactCard({ embedded = false }: DonationImpactCardProps) {
   // Step 1 State
   const [step, setStep] = useState<Step>("step1");
   const [selectedAmount, setSelectedAmount] = useState<number>(1000);
   const [isCustom, setIsCustom] = useState<boolean>(false);
   const [customAmount, setCustomAmount] = useState<string>("");
-  const [cause, setCause] = useState<string>("child-education");
+  const [cause, setCause] = useState<string>("education");
 
   // Step 2 State
-  const [fullName, setFullName] = useState<string>("Rahul Kumar");
-  const [email, setEmail] = useState<string>("rahul@email.com");
-  const [mobile, setMobile] = useState<string>("+91 98849 35959");
-  const [claimTax, setClaimTax] = useState<boolean>(true);
-  const [panNumber, setPanNumber] = useState<string>("ABCDE1234F");
+  const [fullName, setFullName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [emailTouched, setEmailTouched] = useState<boolean>(false);
+  const [mobile, setMobile] = useState<string>("");
+  const [claimTax, setClaimTax] = useState<boolean>(false);
+  const [panNumber, setPanNumber] = useState<string>("");
 
-  // Step 3 & Gateway State
-  const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "netbanking">("upi");
+  // Step 3 / payment State
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
-  const [txnId, setTxnId] = useState<string>("HB-TXN-849201");
-  const [receiptNumber, setReceiptNumber] = useState<string>("HB-2026-000123");
-
-  // Digital Receipt Modal
-  const [showReceiptModal, setShowReceiptModal] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+  const [bankDonation, setBankDonation] = useState<{ id: string; reference: string; amount: number } | null>(null);
 
   const amount = isCustom ? Number(customAmount) || 0 : selectedAmount;
+  const amountValid = amount >= MIN_AMOUNT && amount <= MAX_AMOUNT;
   const formattedAmount = `₹${amount.toLocaleString("en-IN")}`;
   const selectedCauseLabel = CAUSES.find((c) => c.id === cause)?.label || "Child Education";
 
-  const handlePayNow = (simulateSuccess = true) => {
+  const emailValid = isValidEmail(email);
+  const emailSuggestion = emailValid ? suggestEmailFix(email) : null;
+  const showEmailError = emailTouched && email.length > 0 && !emailValid;
+  const panValid = !claimTax || PAN_PATTERN.test(panNumber);
+  const phoneValid = !mobile || new RegExp(`^${PHONE_PATTERN}$`).test(mobile);
+  const detailsValid = fullName.trim().length > 0 && emailValid && panValid && phoneValid;
+
+  /** Temporary launch flow: record the pledge on the backend, then show our bank details. */
+  const recordBankTransfer = async () => {
     setIsProcessing(true);
-    setTimeout(() => {
+    setError("");
+    const { data, status } = await apiMutate<BankTransferResponse>(
+      "/donations/bank-transfer/",
+      {
+        full_name: fullName.trim(),
+        email: email.trim(),
+        phone: mobile.replace(/\s+/g, "") || undefined,
+        pan_number: claimTax ? panNumber : undefined,
+        amount,
+        campaign_slug: cause,
+      },
+      "POST",
+      { "Idempotency-Key": crypto.randomUUID() },
+    );
+    setIsProcessing(false);
+    if (status === 429) {
+      setError("Too many attempts. Please wait a moment and try again.");
+      setStep("failed");
+    } else if (!data.success) {
+      setError(data.message ?? "We couldn't record your donation. Please try again.");
+      setStep("failed");
+    } else {
+      rememberReceiptEmail(email.trim());
+      setBankDonation({ id: data.donation_id, reference: data.reference_code, amount: data.amount_paise / 100 });
+      setStep("bank");
+    }
+  };
+
+  /** Create a real order on the backend, open Razorpay Checkout, then verify the payment. */
+  const handlePayNow = async () => {
+    if (isProcessing || !amountValid || !detailsValid) return;
+    if (isBankTransferMode) {
+      await recordBankTransfer();
+      return;
+    }
+    if (typeof window === "undefined" || !window.Razorpay) {
+      setError("The payment window is still loading. Please try again in a moment.");
+      setStep("failed");
+      return;
+    }
+    setIsProcessing(true);
+    setError("");
+
+    const fail = (message: string) => {
+      setError(message);
       setIsProcessing(false);
-      if (simulateSuccess) {
-        const randomNum = Math.floor(100000 + Math.random() * 900000);
-        setTxnId(`HB-TXN-${randomNum}`);
-        setReceiptNumber(`HB-2026-000${Math.floor(100 + Math.random() * 900)}`);
-        setStep("success");
-      } else {
-        setStep("failed");
+      setStep("failed");
+    };
+
+    try {
+      const { data: order, status: orderStatus } = await apiMutate<CreateOrderResponse>(
+        "/donations/create-order/",
+        {
+          full_name: fullName.trim(),
+          email: email.trim(),
+          phone: mobile.replace(/\s+/g, "") || undefined,
+          pan_number: claimTax ? panNumber : undefined,
+          amount,
+          campaign_slug: cause,
+        },
+        "POST",
+        { "Idempotency-Key": crypto.randomUUID() },
+      );
+
+      if (orderStatus === 429) {
+        fail("Too many attempts. Please wait a moment and try again.");
+        return;
       }
-    }, 1200);
-  };
+      if (!order.success || !order.razorpay_order_id) {
+        fail(order.message ?? "We couldn't start your payment. You haven't been charged. Please try again.");
+        return;
+      }
 
-  const handleReset = () => {
-    setStep("step1");
-    setSelectedAmount(1000);
-    setIsCustom(false);
-    setCustomAmount("");
+      const rzp = new window.Razorpay({
+        key: order.razorpay_key_id,
+        order_id: order.razorpay_order_id,
+        amount: order.amount_paise,
+        currency: "INR",
+        name: "Bridge of Hope Foundation",
+        description: `Donation – ${selectedCauseLabel}`,
+        prefill: {
+          name: order.donor.name,
+          email: order.donor.email,
+          contact: order.donor.phone || mobile.replace(/\s+/g, ""),
+        },
+        theme: { color: "#D92626" },
+        modal: {
+          ondismiss: () => setIsProcessing(false),
+        },
+        handler: async (response) => {
+          try {
+            const { data: verify } = await apiMutate<VerifyResponse>("/donations/verify/", {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            if (verify.success) {
+              rememberReceiptEmail(order.donor.email ?? email);
+              router.push(`/donate/thank-you?donation_id=${verify.donation_id ?? order.donation_id}`);
+            } else {
+              fail(verify.message ?? VERIFY_ERROR_MESSAGE);
+            }
+          } catch {
+            fail(VERIFY_ERROR_MESSAGE);
+          }
+        },
+      });
+      rzp.on("payment.failed", (resp) => fail(friendlyPaymentError(resp)));
+      rzp.open();
+    } catch {
+      fail(NETWORK_ERROR_MESSAGE);
+    }
   };
-
-  const currentDate = new Date().toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 
   return (
     <section id="donate-section" className="relative pt-14 pb-24 bg-white overflow-visible">
@@ -195,10 +289,10 @@ export default function DonationImpactCard({ embedded = false }: DonationImpactC
                         <div className="mt-2 flex items-center gap-2 bg-gray-50 border-2 border-brand-black rounded-full px-4 py-1.5">
                           <span className="text-sm font-bold text-brand-black">₹</span>
                           <input
-                            type="number"
-                            min="100"
+                            type="text"
+                            inputMode="numeric"
                             value={customAmount}
-                            onChange={(e) => setCustomAmount(e.target.value)}
+                            onChange={(e) => setCustomAmount(digitsOnly(e.target.value).slice(0, String(MAX_AMOUNT).length))}
                             placeholder="Enter amount"
                             className="flex-1 bg-transparent text-brand-black font-bold text-sm outline-none"
                             autoFocus
@@ -240,13 +334,18 @@ export default function DonationImpactCard({ embedded = false }: DonationImpactC
                   <button
                     type="button"
                     onClick={() => {
-                      if (amount >= 100) setStep("step2");
+                      if (amountValid) setStep("step2");
                     }}
-                    disabled={amount < 100}
+                    disabled={!amountValid}
                     className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-brand-red hover:bg-brand-red-dark disabled:bg-gray-300 text-white text-sm font-bold shadow-[0_4px_18px_rgba(255,113,0,0.4)] hover:shadow-[0_8px_25px_rgba(255,113,0,0.5)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/35 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-700 before:ease-in-out before:pointer-events-none cursor-pointer"
                   >
                     <span>Continue with {formattedAmount} →</span>
                   </button>
+                  {isCustom && customAmount !== "" && !amountValid && (
+                    <p className="mt-2 text-center text-[11px] text-red-600">
+                      Please enter an amount between ₹{MIN_AMOUNT} and ₹{MAX_AMOUNT.toLocaleString("en-IN")}.
+                    </p>
+                  )}
                 </motion.div>
               )}
 
@@ -283,8 +382,10 @@ export default function DonationImpactCard({ embedded = false }: DonationImpactC
                           type="text"
                           required
                           value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          placeholder="Rahul Kumar"
+                          onChange={(e) => setFullName(lettersOnly(e.target.value))}
+                          placeholder="Your full name"
+                          autoComplete="name"
+                          maxLength={200}
                           className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs sm:text-sm font-medium text-brand-black outline-none focus:border-brand-red"
                         />
                       </div>
@@ -298,9 +399,38 @@ export default function DonationImpactCard({ embedded = false }: DonationImpactC
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="rahul@email.com"
-                          className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs sm:text-sm font-medium text-brand-black outline-none focus:border-brand-red"
+                          onBlur={() => setEmailTouched(true)}
+                          placeholder="you@example.com"
+                          autoComplete="email"
+                          aria-invalid={showEmailError ? true : undefined}
+                          aria-describedby="home-donor-email-help"
+                          className={`w-full px-4 py-2.5 rounded-xl bg-gray-50 border text-xs sm:text-sm font-medium text-brand-black outline-none ${
+                            showEmailError ? "border-red-300 focus:border-red-400" : "border-gray-200 focus:border-brand-red"
+                          }`}
                         />
+                        <div id="home-donor-email-help" className="mt-1 text-[11px]" aria-live="polite">
+                          {showEmailError ? (
+                            <p className="text-red-600">Please enter a valid email address, like name@example.com.</p>
+                          ) : emailSuggestion ? (
+                            <p className="text-amber-700">
+                              Did you mean{" "}
+                              <button
+                                type="button"
+                                onClick={() => setEmail(emailSuggestion)}
+                                className="font-semibold underline underline-offset-2 hover:text-amber-900"
+                              >
+                                {emailSuggestion}
+                              </button>
+                              ?
+                            </p>
+                          ) : (
+                            <p className="text-gray-500">
+                              {isBankTransferMode
+                                ? "Your receipt will be emailed here once we confirm your transfer."
+                                : "Your receipt will be emailed here right after payment."}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
                       <div>
@@ -310,10 +440,17 @@ export default function DonationImpactCard({ embedded = false }: DonationImpactC
                         <input
                           type="tel"
                           value={mobile}
-                          onChange={(e) => setMobile(e.target.value)}
-                          placeholder="+91 XXXXX XXXXX"
+                          onChange={(e) => setMobile(phoneOnly(e.target.value))}
+                          placeholder="+91XXXXXXXXXX"
+                          autoComplete="tel"
+                          inputMode="tel"
+                          maxLength={14}
+                          aria-invalid={mobile && !phoneValid ? true : undefined}
                           className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs sm:text-sm font-medium text-brand-black outline-none focus:border-brand-red"
                         />
+                        {mobile && !phoneValid && (
+                          <p className="mt-1 text-[11px] text-red-600">{PHONE_TITLE}.</p>
+                        )}
                       </div>
 
                       {/* Tax Benefits Checkbox */}
@@ -338,317 +475,88 @@ export default function DonationImpactCard({ embedded = false }: DonationImpactC
                             <input
                               type="text"
                               value={panNumber}
-                              onChange={(e) => setPanNumber(e.target.value.toUpperCase())}
+                              onChange={(e) => setPanNumber(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                               placeholder="ABCDE1234F"
                               maxLength={10}
                               className="w-full px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-mono font-bold text-brand-black uppercase tracking-wider outline-none focus:border-brand-red"
                             />
+                            <p className={`mt-1 text-[11px] ${panNumber && !panValid ? "text-red-600" : "text-gray-500"}`}>
+                              {panNumber && !panValid
+                                ? "PAN should look like ABCDE1234F (5 letters, 4 digits, 1 letter)."
+                                : "Needed for the 80G tax receipt."}
+                            </p>
                           </div>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  {/* Step 2 Actions */}
-                  <div className="flex items-center gap-3 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => setStep("step1")}
-                      className="px-5 py-3 rounded-full border-2 border-gray-200 text-xs font-bold text-gray-600 hover:border-brand-black hover:text-brand-black transition-colors flex items-center gap-1.5"
-                    >
-                      <FiArrowLeft className="w-3.5 h-3.5" />
-                      <span>Back</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (fullName.trim() && email.trim()) setStep("step3");
-                      }}
-                      disabled={!fullName.trim() || !email.trim()}
-                      className="flex-1 group relative overflow-hidden inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-brand-red hover:bg-brand-red-dark disabled:bg-gray-300 text-white text-xs sm:text-sm font-bold shadow-md transition-all duration-300"
-                    >
-                      <span>Continue to Review →</span>
-                    </button>
+                  {/* Step 2 Actions: pay straight away in Razorpay Checkout */}
+                  <div className="pt-3">
+                    <p className="mb-3 text-center text-[11px] text-gray-500">
+                      Donating <span className="font-bold text-brand-black">{formattedAmount}</span> to{" "}
+                      <span className="font-semibold text-brand-black">{selectedCauseLabel}</span>
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setStep("step1")}
+                        disabled={isProcessing}
+                        className="px-5 py-3 rounded-full border-2 border-gray-200 text-xs font-bold text-gray-600 hover:border-brand-black hover:text-brand-black transition-colors flex items-center gap-1.5"
+                      >
+                        <FiArrowLeft className="w-3.5 h-3.5" />
+                        <span>Back</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (detailsValid) handlePayNow();
+                          else setEmailTouched(true);
+                        }}
+                        disabled={!detailsValid || isProcessing}
+                        className="flex-1 group relative overflow-hidden inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-brand-red hover:bg-brand-red-dark disabled:bg-gray-300 text-white text-xs sm:text-sm font-bold shadow-md transition-all duration-300"
+                      >
+                        {isProcessing ? (
+                          <span className="flex items-center gap-2">
+                            <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                            <span>Processing…</span>
+                          </span>
+                        ) : (
+                          <span>
+                            {isBankTransferMode ? "Continue to Bank Details →" : `Donate ${formattedAmount} Securely →`}
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                    <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
+                      <FiLock className="w-3 h-3 text-emerald-600 flex-shrink-0" />
+                      <span>
+                        {isBankTransferMode
+                          ? "Pay by bank transfer (NEFT / IMPS / UPI) to our account."
+                          : "Pay securely with UPI, card or net banking via Razorpay."}
+                      </span>
+                    </p>
                   </div>
                 </motion.div>
               )}
 
               {/* ─────────────────────────────────────────────────────────────
-                  STEP 3 — REVIEW YOUR DONATION
+                  BANK TRANSFER — temporary launch flow
               ───────────────────────────────────────────────────────────── */}
-              {step === "step3" && (
+              {step === "bank" && bankDonation && (
                 <motion.div
-                  key="step3"
+                  key="bank"
                   initial={{ opacity: 0, x: -15 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 15 }}
                   transition={{ duration: 0.25 }}
-                  className="flex flex-col flex-1 justify-between"
                 >
-                  <div>
-                    {/* Header */}
-                    <div className="pb-3 mb-4 border-b border-gray-100">
-                      <span className="text-xs font-bold text-brand-red uppercase tracking-wider block">
-                        STEP 3 — REVIEW YOUR DONATION
-                      </span>
-                    </div>
-
-                    {/* Donation Summary Table */}
-                    <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200/80 mb-4">
-                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-gray-200 text-xs">
-                        <span className="font-bold text-brand-black">Donation Summary</span>
-                        <button
-                          type="button"
-                          onClick={() => setStep("step2")}
-                          className="text-brand-red font-bold hover:underline flex items-center gap-1"
-                        >
-                          <span>← Edit Details</span>
-                        </button>
-                      </div>
-
-                      <div className="space-y-1.5 text-xs">
-                        <div className="flex justify-between">
-                          <span className="text-gray-500">Amount</span>
-                          <span className="font-extrabold text-brand-black">{formattedAmount}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-500">Cause</span>
-                          <span className="font-semibold text-brand-black">{selectedCauseLabel}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-500">Donor</span>
-                          <span className="font-semibold text-brand-black">{fullName}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-500">Email</span>
-                          <span className="font-semibold text-brand-black">{email}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Divider */}
-                    <div className="h-px bg-gray-200 my-4" />
-
-                    {/* Payment Method */}
-                    <div className="mb-4">
-                      <label className="block text-xs font-bold text-brand-black uppercase tracking-wider mb-2.5">
-                        Payment Method
-                      </label>
-                      <div className="grid grid-cols-3 gap-2 mb-3">
-                        <button
-                          type="button"
-                          onClick={() => setPaymentMethod("upi")}
-                          className={`py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition-all flex flex-col items-center gap-1 ${
-                            paymentMethod === "upi"
-                              ? "border-brand-red bg-brand-red-light/30 text-brand-black"
-                              : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
-                          }`}
-                        >
-                          <FiSmartphone className="w-4 h-4 text-emerald-600" />
-                          <span>UPI</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPaymentMethod("card")}
-                          className={`py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition-all flex flex-col items-center gap-1 ${
-                            paymentMethod === "card"
-                              ? "border-brand-red bg-brand-red-light/30 text-brand-black"
-                              : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
-                          }`}
-                        >
-                          <FiCreditCard className="w-4 h-4 text-blue-600" />
-                          <span>Card</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPaymentMethod("netbanking")}
-                          className={`py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition-all flex flex-col items-center gap-1 ${
-                            paymentMethod === "netbanking"
-                              ? "border-brand-red bg-brand-red-light/30 text-brand-black"
-                              : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
-                          }`}
-                        >
-                          <span className="text-sm">🏦</span>
-                          <span>Net Banking</span>
-                        </button>
-                      </div>
-                      <p className="text-[11px] text-gray-500 leading-snug">
-                        Your payment will be processed securely by our payment gateway.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Step 3 Action */}
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setStep("gateway")}
-                      className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-brand-red hover:bg-brand-red-dark text-white text-sm font-bold shadow-[0_4px_18px_rgba(255,113,0,0.4)] hover:shadow-[0_8px_25px_rgba(255,113,0,0.5)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/35 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-700 before:ease-in-out before:pointer-events-none cursor-pointer"
-                    >
-                      <span>Proceed to Secure Payment →</span>
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* ─────────────────────────────────────────────────────────────
-                  PAYMENT GATEWAY (Interactive Simulation)
-              ───────────────────────────────────────────────────────────── */}
-              {step === "gateway" && (
-                <motion.div
-                  key="gateway"
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.25 }}
-                  className="flex flex-col flex-1 justify-between"
-                >
-                  <div>
-                    {/* Gateway Header */}
-                    <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
-                      <div className="flex items-center gap-2">
-                        <FiLock className="w-4 h-4 text-emerald-600" />
-                        <span className="text-xs font-bold text-gray-800 tracking-wider">
-                          PAYMENT GATEWAY
-                        </span>
-                      </div>
-                      <span className="text-xs font-mono font-bold text-brand-black">
-                        {formattedAmount}
-                      </span>
-                    </div>
-
-                    {/* Method Selector in Gateway */}
-                    <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200/80 mb-5">
-                      <div className="space-y-2 mb-4">
-                        <div className="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-white border border-gray-200">
-                          <span className="font-semibold text-gray-700">UPI</span>
-                          <span className="font-mono text-gray-400">GPay, PhonePe, QR</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-white border border-gray-200">
-                          <span className="font-semibold text-gray-700">Card</span>
-                          <span className="font-mono text-gray-400">Debit / Credit</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-white border border-gray-200">
-                          <span className="font-semibold text-gray-700">Net Banking</span>
-                          <span className="font-mono text-gray-400">All Banks</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between text-sm font-extrabold text-brand-black pt-2 border-t border-gray-200">
-                        <span>Total Payable Amount</span>
-                        <span className="text-base text-brand-red">{formattedAmount}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-center gap-1.5 text-xs text-gray-400 mb-4">
-                      <FiShield className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>256-Bit Bank Grade Encryption</span>
-                    </div>
-                  </div>
-
-                  {/* Gateway Actions */}
-                  <div className="space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handlePayNow(true)}
-                      disabled={isProcessing}
-                      className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg transition-all duration-300 cursor-pointer disabled:opacity-70"
-                    >
-                      {isProcessing ? (
-                        <div className="flex items-center gap-2">
-                          <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          <span>Processing Payment...</span>
-                        </div>
-                      ) : (
-                        <span>[ Pay Now ] {formattedAmount}</span>
-                      )}
-                    </button>
-
-                    {/* Back / Test failure button */}
-                    <div className="flex items-center justify-between pt-1">
-                      <button
-                        type="button"
-                        onClick={() => setStep("step3")}
-                        disabled={isProcessing}
-                        className="text-xs font-semibold text-gray-400 hover:text-gray-600"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handlePayNow(false)}
-                        disabled={isProcessing}
-                        className="text-[11px] font-medium text-gray-400 hover:text-red-500 underline"
-                      >
-                        Test Failed Simulation
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* ─────────────────────────────────────────────────────────────
-                  STEP 4 — DONATION SUCCESS
-              ───────────────────────────────────────────────────────────── */}
-              {step === "success" && (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col flex-1 justify-between text-center py-1"
-                >
-                  <div>
-                    {/* Checkmark icon */}
-                    <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center mb-3">
-                      <FiCheck className="w-7 h-7 stroke-[3]" />
-                    </div>
-
-                    <h3 className="text-xl sm:text-2xl font-black text-brand-black mb-1">
-                      ✓ Donation Successful
-                    </h3>
-                    <p className="text-base font-bold text-gray-800 mb-1">
-                      Thank you, {fullName}!
-                    </p>
-                    <p className="text-xs text-gray-500 max-w-xs mx-auto mb-5 leading-relaxed">
-                      Your support helps us continue our work.
-                    </p>
-
-                    {/* Success Details Box */}
-                    <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200/80 text-left space-y-1.5 text-xs mb-5">
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">Donation:</span>
-                        <span className="font-extrabold text-brand-black">{formattedAmount}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">Cause:</span>
-                        <span className="font-semibold text-brand-black">{selectedCauseLabel}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">Transaction ID:</span>
-                        <span className="font-mono font-bold text-brand-black">{txnId}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Actions matching specification */}
-                  <div className="space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setShowReceiptModal(true)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-black hover:bg-gray-800 text-white text-xs sm:text-sm font-bold transition-all duration-200 shadow-md"
-                    >
-                      <FiFileText className="w-4 h-4" />
-                      <span>[ Download Receipt ]</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border-2 border-gray-200 hover:border-brand-red text-brand-black text-xs font-bold transition-all duration-200"
-                    >
-                      <span>[ Donate Again ]</span>
-                    </button>
-                  </div>
+                  <BankTransferDetails
+                    donationId={bankDonation.id}
+                    referenceCode={bankDonation.reference}
+                    amountInr={bankDonation.amount}
+                    programName={selectedCauseLabel}
+                  />
                 </motion.div>
               )}
 
@@ -669,27 +577,36 @@ export default function DonationImpactCard({ embedded = false }: DonationImpactC
                     </div>
 
                     <h3 className="text-xl font-black text-brand-black mb-1">
-                      Payment Failed
+                      {isBankTransferMode ? "Donation Not Recorded" : "Payment Not Completed"}
                     </h3>
-                    <p className="text-xs sm:text-sm text-gray-500 max-w-xs mx-auto mb-6 leading-relaxed">
-                      We couldn&rsquo;t complete your donation. Please check your payment details or try again.
+                    <p
+                      role="alert"
+                      className="flex items-start justify-center gap-1.5 text-xs sm:text-sm text-gray-600 max-w-xs mx-auto mb-6 leading-relaxed"
+                    >
+                      <FiAlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-500" />
+                      <span>{error || "We couldn't complete your donation. Please try again."}</span>
                     </p>
                   </div>
 
                   <div className="space-y-2.5">
                     <button
                       type="button"
-                      onClick={() => handlePayNow(true)}
-                      className="w-full py-3 rounded-full bg-brand-red hover:bg-brand-red-dark text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
+                      onClick={handlePayNow}
+                      disabled={isProcessing}
+                      className="w-full py-3 rounded-full bg-brand-red hover:bg-brand-red-dark disabled:opacity-70 text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
                     >
-                      [ Try Again ]
+                      {isProcessing ? "Processing…" : "Try Again"}
                     </button>
                     <button
                       type="button"
-                      onClick={() => setStep("step3")}
+                      onClick={() => {
+                        setError("");
+                        setStep("step2");
+                      }}
+                      disabled={isProcessing}
                       className="w-full py-2.5 rounded-full border-2 border-gray-200 text-brand-black text-xs font-bold hover:bg-gray-50 transition-colors"
                     >
-                      [ Change Payment ]
+                      Edit Details
                     </button>
                   </div>
                 </motion.div>
@@ -726,114 +643,6 @@ export default function DonationImpactCard({ embedded = false }: DonationImpactC
           </div>
         </motion.div>
       </div>
-
-      {/* ─────────────────────────────────────────────────────────────
-          DIGITAL DONATION RECEIPT MODAL (Exact Specification)
-      ───────────────────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {showReceiptModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-brand-black/85 backdrop-blur-sm p-4"
-            onClick={() => setShowReceiptModal(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-gray-200"
-            >
-              {/* Close Button */}
-              <button
-                type="button"
-                onClick={() => setShowReceiptModal(false)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors"
-              >
-                <FiX className="w-4 h-4" />
-              </button>
-
-              {/* Receipt Header */}
-              <div className="text-center pb-4 mb-4 border-b border-gray-200">
-                <p className="text-[11px] font-mono font-bold tracking-widest text-brand-red uppercase mb-1">
-                  DIGITAL DONATION RECEIPT
-                </p>
-                <h3 className="text-lg font-black text-brand-black">
-                  BRIDGE OF HOPE
-                </h3>
-                <p className="text-xs text-gray-500">Donation Receipt</p>
-              </div>
-
-              {/* Receipt Body Table */}
-              <div className="space-y-2 text-xs mb-5 font-medium">
-                <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-gray-500">Receipt No:</span>
-                  <span className="font-mono font-bold text-brand-black">{receiptNumber}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-gray-500">Donor Name:</span>
-                  <span className="font-bold text-brand-black">{fullName}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-gray-500">Amount:</span>
-                  <span className="font-extrabold text-brand-black">{formattedAmount}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-gray-500">Cause:</span>
-                  <span className="font-semibold text-brand-black">{selectedCauseLabel}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-gray-500">Date:</span>
-                  <span className="font-semibold text-brand-black">{currentDate}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-gray-500">Payment ID:</span>
-                  <span className="font-mono font-bold text-brand-black">{txnId}</span>
-                </div>
-                {claimTax && (
-                  <div className="flex justify-between py-1 border-b border-gray-100">
-                    <span className="text-gray-500">PAN:</span>
-                    <span className="font-mono font-bold text-brand-black">{panNumber || "XXXXXXXX"}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* 80G Information Box */}
-              <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 mb-6">
-                <p className="text-[10px] font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  80G INFORMATION
-                </p>
-                <p className="text-[11px] text-gray-500 leading-relaxed">
-                  Tax benefit eligibility and deduction will be subject to applicable laws and the trust&rsquo;s valid 80G registration.
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="flex-1 py-3 px-4 rounded-full bg-brand-red hover:bg-brand-red-dark text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <FiDownload className="w-3.5 h-3.5" />
-                  <span>[ Download PDF ]</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="flex-1 py-3 px-4 rounded-full border-2 border-gray-200 hover:border-brand-black text-brand-black text-xs font-bold transition-colors flex items-center justify-center gap-2"
-                >
-                  <FiPrinter className="w-3.5 h-3.5" />
-                  <span>[ Print Receipt ]</span>
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

@@ -20,6 +20,7 @@ import {
 import { FaWhatsapp, FaXTwitter } from "react-icons/fa6";
 import { apiMutate } from "@/lib/api";
 import type { InquiryResponse } from "@/types/api";
+import { lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from "@/lib/inputFilters";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -318,7 +319,9 @@ export default function ContactPage() {
                         required
                         placeholder="Your full name"
                         value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, name: lettersOnly(e.target.value) })}
+                        autoComplete="name"
+                        maxLength={200}
                         className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                       />
                     </div>
@@ -346,7 +349,11 @@ export default function ContactPage() {
                         type="tel"
                         placeholder="+91 98765 43210"
                         value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, phone: phoneOnly(e.target.value) })}
+                        inputMode="tel"
+                        autoComplete="tel"
+                        pattern={PHONE_PATTERN}
+                        title={PHONE_TITLE}
                         className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                       />
                     </div>

@@ -9,6 +9,8 @@ interface RazorpayPrefill {
   name?: string;
   email?: string;
   contact?: string;
+  /** Payment method the checkout opens on first. */
+  method?: 'upi' | 'card' | 'netbanking';
 }
 
 interface RazorpayTheme {

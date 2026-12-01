@@ -23,6 +23,7 @@ import {
 } from 'react-icons/fi';
 import { apiMutate } from '@/lib/api';
 import type { InquiryResponse } from '@/types/api';
+import { lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from '@/lib/inputFilters';
 
 /* ─── Volunteer areas ─────────────────────────────────────────────────────── */
 const AREAS = [
@@ -258,7 +259,9 @@ export default function GetInvolvedPage() {
                         <input
                           type="text" required
                           placeholder="Your full name"
-                          value={form.name} onChange={set('name')}
+                          value={form.name}
+                          onChange={(e) => setForm((f) => ({ ...f, name: lettersOnly(e.target.value) }))}
+                          autoComplete="name" maxLength={200}
                           className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                         />
                       </div>
@@ -290,7 +293,10 @@ export default function GetInvolvedPage() {
                         <input
                           type="tel"
                           placeholder="+91 98765 43210"
-                          value={form.phone} onChange={set('phone')}
+                          value={form.phone}
+                          onChange={(e) => setForm((f) => ({ ...f, phone: phoneOnly(e.target.value) }))}
+                          inputMode="tel" autoComplete="tel"
+                          pattern={PHONE_PATTERN} title={PHONE_TITLE}
                           className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                         />
                       </div>

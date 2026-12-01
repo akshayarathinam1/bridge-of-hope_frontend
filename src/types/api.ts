@@ -242,6 +242,17 @@ export interface CreateOrderResponse {
   campaign: string;
 }
 
+export interface BankTransferResponse {
+  success: boolean;
+  message?: string;
+  type: 'bank_transfer';
+  donation_id: string;
+  reference_code: string;
+  amount_paise: number;
+  currency: string;
+  campaign: string;
+}
+
 export interface VerifyPaymentPayload {
   razorpay_order_id?: string;
   razorpay_payment_id: string;
@@ -262,6 +273,9 @@ export interface DonationStatusResponse {
   campaign: string;
   donor_first_name: string;
   paid_at: string | null;
+  payment_method?: string | null;
+  reference_code?: string | null;
+  bank_reference_submitted?: boolean;
   receipt: {
     status: 'pending' | 'generated' | 'sent' | 'cancelled' | 'failed';
     receipt_number: string | null;

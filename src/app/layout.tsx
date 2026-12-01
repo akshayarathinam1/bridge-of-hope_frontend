@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import { fetchProgramList } from "@/lib/programs";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import LiveContentRefresh from "@/components/LiveContentRefresh";
+import { isBankTransferMode } from "@/lib/payments";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -69,11 +70,13 @@ export default async function RootLayout({
         <WhatsAppButton />
         <LiveContentRefresh />
 
-        {/* Razorpay Checkout SDK — loaded lazily, only when a payment page is visited */}
-        <Script
-          src="https://checkout.razorpay.com/v1/checkout.js"
-          strategy="lazyOnload"
-        />
+        {/* Razorpay Checkout SDK — loaded lazily, and not at all while donations go by bank transfer */}
+        {!isBankTransferMode && (
+          <Script
+            src="https://checkout.razorpay.com/v1/checkout.js"
+            strategy="lazyOnload"
+          />
+        )}
       </body>
     </html>
   );

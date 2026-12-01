@@ -22,7 +22,10 @@ import SectionLabel from '@/components/ui/SectionLabel';
 import { apiMutate } from '@/lib/api';
 import { friendlyPaymentError, NETWORK_ERROR_MESSAGE, VERIFY_ERROR_MESSAGE } from '@/lib/paymentErrors';
 import { isValidEmail, rememberReceiptEmail, suggestEmailFix } from '@/lib/emailCheck';
-import type { CreateOrderResponse, VerifyResponse } from '@/types/api';
+import { lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from '@/lib/inputFilters';
+import { isBankTransferMode } from '@/lib/payments';
+import BankTransferDetails from '@/components/sections/BankTransferDetails';
+import type { BankTransferResponse, CreateOrderResponse, VerifyResponse } from '@/types/api';
 
 /* ─── Program Data ──────────────────────────────────────────────────────── */
 
@@ -41,6 +44,7 @@ const programs = [
       { value: '6,500+', label: 'Kits Given' },
     ],
     programHref: '/programs/education',
+    campaignSlug: 'education',
   },
   {
     key: 'orphanage',
@@ -56,6 +60,7 @@ const programs = [
       { value: '120K+', label: 'Meals Served' },
     ],
     programHref: '/programs/child-orphan-care',
+    campaignSlug: 'child-orphan-care',
   },
   {
     key: 'old-age',
@@ -71,6 +76,7 @@ const programs = [
       { value: '600+', label: 'Kits / Month' },
     ],
     programHref: '/programs/elderly-care',
+    campaignSlug: 'elderly-care',
   },
   {
     key: 'medical',
@@ -86,6 +92,7 @@ const programs = [
       { value: '180+', label: 'Surgeries' },
     ],
     programHref: '/programs/medical-support',
+    campaignSlug: 'medical-support',
   },
   {
     key: 'social-service',
@@ -101,6 +108,7 @@ const programs = [
       { value: '8,200+', label: 'Ration Kits' },
     ],
     programHref: '/programs/social-services',
+    campaignSlug: 'social-services',
   },
 ] as const;
 
@@ -118,10 +126,11 @@ const trustItems = [
 /* ─── Donation Form ──────────────────────────────────────────────────────── */
 
 function DonationForm({
-  programKey,
+  campaignSlug,
   programName,
 }: {
-  programKey: ProgramKey;
+  /** Backend campaign slug; differs from the page's ?cause= key for some programs. */
+  campaignSlug: string;
   programName: string;
 }) {
   const router = useRouter();
@@ -133,6 +142,7 @@ function DonationForm({
   const [emailTouched, setEmailTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [bankDonation, setBankDonation] = useState<{ id: string; reference: string; amount: number } | null>(null);
 
   const amount = custom ? parseInt(custom) || 0 : selected;
   const emailValid = isValidEmail(email);
@@ -142,6 +152,31 @@ function DonationForm({
 
   const handlePreset = (val: number) => { setSelected(val); setCustom(''); };
   const handleCustom = (val: string) => { setCustom(val.replace(/\D/g, '')); setSelected(0); };
+
+  /** Temporary launch flow: record the pledge, then show our bank details. */
+  const recordBankTransfer = async () => {
+    const { data, status } = await apiMutate<BankTransferResponse>(
+      '/donations/bank-transfer/',
+      {
+        full_name: name,
+        email: email.trim(),
+        phone: phone || undefined,
+        amount,
+        campaign_slug: campaignSlug,
+      },
+      'POST',
+      { 'Idempotency-Key': crypto.randomUUID() },
+    );
+    setLoading(false);
+    if (status === 429) {
+      setError('Too many attempts. Please wait a moment and try again.');
+    } else if (!data.success) {
+      setError(data.message ?? "We couldn't record your donation. Please try again.");
+    } else {
+      rememberReceiptEmail(email.trim());
+      setBankDonation({ id: data.donation_id, reference: data.reference_code, amount: data.amount_paise / 100 });
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,6 +188,11 @@ function DonationForm({
     setLoading(true);
     setError('');
 
+    if (isBankTransferMode) {
+      await recordBankTransfer();
+      return;
+    }
+
     try {
       /* ── Step 1: Create order ──────────────────────────────────────── */
       const idempotencyKey = crypto.randomUUID();
@@ -163,7 +203,7 @@ function DonationForm({
           email: email.trim(),
           phone: phone || undefined,
           amount,
-          campaign_slug: programKey,
+          campaign_slug: campaignSlug,
         },
         'POST',
         { 'Idempotency-Key': idempotencyKey },
@@ -232,6 +272,19 @@ function DonationForm({
     }
   };
 
+  if (bankDonation) {
+    return (
+      <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] p-7 sm:p-8">
+        <BankTransferDetails
+          donationId={bankDonation.id}
+          referenceCode={bankDonation.reference}
+          amountInr={bankDonation.amount}
+          programName={programName}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] p-7 sm:p-8">
       <motion.form
@@ -287,7 +340,12 @@ function DonationForm({
               <input
                 id={field.type === 'email' ? 'donor-email' : undefined}
                 type={field.type} required={field.required}
-                value={field.value} onChange={(e) => field.setter(e.target.value)}
+                value={field.value}
+                onChange={(e) => field.setter(field.type === 'text' ? lettersOnly(e.target.value) : field.type === 'tel' ? phoneOnly(e.target.value) : e.target.value)}
+                inputMode={field.type === 'tel' ? 'tel' : undefined}
+                pattern={field.type === 'tel' ? PHONE_PATTERN : undefined}
+                title={field.type === 'tel' ? PHONE_TITLE : undefined}
+                maxLength={field.type === 'text' ? 200 : undefined}
                 onBlur={field.type === 'email' ? () => setEmailTouched(true) : undefined}
                 placeholder={field.placeholder}
                 autoComplete={field.autoComplete}
@@ -317,7 +375,11 @@ function DonationForm({
                       ?
                     </p>
                   ) : (
-                    <p className="text-gray-500">Your 80G tax receipt will be emailed here right after payment.</p>
+                    <p className="text-gray-500">
+                      {isBankTransferMode
+                        ? 'Your 80G tax receipt will be emailed here once we confirm your transfer.'
+                        : 'Your 80G tax receipt will be emailed here right after payment.'}
+                    </p>
                   )}
                 </div>
               )}
@@ -344,7 +406,10 @@ function DonationForm({
               Processing…
             </span>
           ) : (
-            <><span>Donate {displayAmount} Now</span><FiArrowUpRight className="w-4 h-4" /></>
+            <>
+              <span>{isBankTransferMode ? `Donate ${displayAmount} by Bank Transfer` : `Donate ${displayAmount} Now`}</span>
+              <FiArrowUpRight className="w-4 h-4" />
+            </>
           )}
         </button>
 
@@ -472,7 +537,7 @@ export default function DonatePageClient() {
 
               {/* RIGHT – Form (sticky) */}
               <div className="lg:col-span-7 lg:sticky lg:top-28">
-                <DonationForm programKey={activeKey} programName={active.label} />
+                <DonationForm campaignSlug={active.campaignSlug} programName={active.label} />
               </div>
             </motion.div>
           </AnimatePresence>

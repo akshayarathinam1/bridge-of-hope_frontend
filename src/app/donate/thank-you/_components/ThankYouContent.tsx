@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fi';
 import type { DonationStatusResponse } from '@/types/api';
 import { readReceiptEmail } from '@/lib/emailCheck';
+import BankTransferDetails from '@/components/sections/BankTransferDetails';
 
 /* sessionStorage never changes while this page is open, so there is nothing to subscribe to. */
 const subscribeNoop = () => () => {};
@@ -107,6 +108,60 @@ export default function ThankYouContent() {
           Contact Support
         </Link>
       </div>
+    );
+  }
+
+  /* ── Bank transfer awaiting confirmation ─────────────────────────────── */
+  if (status.payment_method === 'bank_transfer' && status.status === 'created') {
+    const amountLabel = `₹${status.amount_inr.toLocaleString('en-IN')}`;
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="max-w-lg mx-auto"
+      >
+        <div className="text-center">
+          <div className="w-20 h-20 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center mx-auto mb-6">
+            <FiClock className="w-10 h-10 text-amber-500" />
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-black text-brand-black tracking-tight mb-2">
+            Thank You{status.donor_first_name ? `, ${status.donor_first_name}` : ''}!
+          </h1>
+          <p className="text-brand-orange font-semibold text-sm mb-6">
+            Your {amountLabel} donation to {status.campaign} is recorded.
+          </p>
+        </div>
+
+        <div className="bg-gray-50 border border-gray-200 rounded-3xl p-6 text-center text-sm text-gray-600 leading-relaxed mb-6">
+          Once your transfer reaches our account, we&apos;ll match it using your reference code and email your 80G receipt
+          {receiptEmail ? <> to <span className="font-bold text-brand-black">{receiptEmail}</span></> : ''}, usually within
+          1–2 working days. There&apos;s nothing else you need to do.
+        </div>
+
+        {status.reference_code && (
+          <details className="group bg-white border border-gray-100 rounded-3xl shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] mb-8">
+            <summary className="cursor-pointer list-none px-6 py-4 text-sm font-bold text-brand-black flex items-center justify-between">
+              Haven&apos;t paid yet? See our bank details
+              <span className="text-gray-400 transition-transform group-open:rotate-180">⌄</span>
+            </summary>
+            <div className="px-6 pb-6 sm:px-7">
+              <BankTransferDetails
+                donationId={status.donation_id}
+                referenceCode={status.reference_code}
+                amountInr={status.amount_inr}
+                programName={status.campaign}
+                showDoneButton={false}
+              />
+            </div>
+          </details>
+        )}
+
+        <p className="text-center text-xs text-gray-400">
+          Questions? Please{' '}
+          <Link href="/contact" className="underline hover:text-brand-red">contact us</Link>.
+        </p>
+      </motion.div>
     );
   }
 
