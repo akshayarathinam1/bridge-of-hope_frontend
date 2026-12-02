@@ -3,8 +3,23 @@
  * Base URL is set via NEXT_PUBLIC_API_URL in .env.local
  */
 
-const BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1';
+const BASE = (
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1'
+).replace(/\/$/, '');
+
+function getApiBase(): string {
+  if (
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    return BASE.replace(
+      /^https?:\/\/(localhost|127\.0\.0\.1)(?=[:/]|$)/,
+      (match, host) => match.replace(host, window.location.hostname),
+    );
+  }
+  return BASE;
+}
 
 /**
  * Fetch wrapper with ISR revalidation support.
@@ -17,7 +32,7 @@ export async function apiFetch<T>(
   options?: RequestInit,
   revalidate = 60,
 ): Promise<T> {
-  const url = `${BASE}${path}`;
+  const url = `${getApiBase()}${path}`;
   const res = await fetch(url, {
     ...options,
     next: { revalidate },
@@ -44,7 +59,7 @@ export async function apiMutate<T>(
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'POST',
   extraHeaders?: Record<string, string>,
 ): Promise<{ data: T; status: number }> {
-  const url = `${BASE}${path}`;
+  const url = `${getApiBase()}${path}`;
   const friendly = (message: string, status = 0) =>
     ({ data: { success: false, message } as T, status });
 
