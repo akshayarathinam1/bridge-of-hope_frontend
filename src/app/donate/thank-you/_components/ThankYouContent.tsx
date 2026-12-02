@@ -134,15 +134,20 @@ export default function ThankYouContent() {
         </div>
 
         <div className="bg-gray-50 border border-gray-200 rounded-3xl p-6 text-center text-sm text-gray-600 leading-relaxed mb-6">
-          Once your transfer reaches our account, we&apos;ll match it using your reference code and email your 80G receipt
+          Once your UPI / bank payment reaches our account, we&apos;ll match it using your reference code and email your 80G receipt
           {receiptEmail ? <> to <span className="font-bold text-brand-black">{receiptEmail}</span></> : ''}, usually within
-          1–2 working days. There&apos;s nothing else you need to do.
+          1–2 working days.
+          {status.bank_reference_submitted && (
+            <span className="block mt-2 text-xs font-semibold text-emerald-700">
+              Your transaction ID / UTR has been submitted for verification.
+            </span>
+          )}
         </div>
 
         {status.reference_code && (
           <details className="group bg-white border border-gray-100 rounded-3xl shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] mb-8">
             <summary className="cursor-pointer list-none px-6 py-4 text-sm font-bold text-brand-black flex items-center justify-between">
-              Haven&apos;t paid yet? See our bank details
+              Haven&apos;t paid yet? Open QR code &amp; payment details
               <span className="text-gray-400 transition-transform group-open:rotate-180">⌄</span>
             </summary>
             <div className="px-6 pb-6 sm:px-7">
@@ -152,6 +157,7 @@ export default function ThankYouContent() {
                 amountInr={status.amount_inr}
                 programName={status.campaign}
                 showDoneButton={false}
+                initialUtrSubmitted={Boolean(status.bank_reference_submitted)}
               />
             </div>
           </details>

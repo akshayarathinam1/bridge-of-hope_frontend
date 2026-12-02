@@ -523,7 +523,7 @@ export default function DonationImpactCard() {
                           </span>
                         ) : (
                           <span>
-                            {isBankTransferMode ? "Continue to Bank Details →" : `Donate ${formattedAmount} Securely →`}
+                            {isBankTransferMode ? `Proceed to Pay ${formattedAmount} (QR / UPI) →` : `Donate ${formattedAmount} Securely →`}
                           </span>
                         )}
                       </button>
@@ -532,7 +532,7 @@ export default function DonationImpactCard() {
                       <FiLock className="w-3 h-3 text-emerald-600 flex-shrink-0" />
                       <span>
                         {isBankTransferMode
-                          ? "Pay by bank transfer (NEFT / IMPS / UPI) to our account."
+                          ? "Pay via UPI QR (GPay, PhonePe, Paytm) or bank transfer."
                           : "Pay securely with UPI, card or net banking via Razorpay."}
                       </span>
                     </p>

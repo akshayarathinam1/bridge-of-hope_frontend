@@ -25,6 +25,7 @@ import { isValidEmail, rememberReceiptEmail, suggestEmailFix } from '@/lib/email
 import { lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from '@/lib/inputFilters';
 import { isBankTransferMode } from '@/lib/payments';
 import BankTransferDetails from '@/components/sections/BankTransferDetails';
+import UpiQrCard from '@/components/sections/UpiQrCard';
 import type { BankTransferResponse, CreateOrderResponse, VerifyResponse } from '@/types/api';
 
 /* ─── Program Data ──────────────────────────────────────────────────────── */
@@ -143,6 +144,7 @@ function DonationForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [bankDonation, setBankDonation] = useState<{ id: string; reference: string; amount: number } | null>(null);
+  const [payView, setPayView] = useState<'receipt' | 'quick-qr'>('receipt');
 
   const amount = custom ? parseInt(custom) || 0 : selected;
   const emailValid = isValidEmail(email);
@@ -286,7 +288,89 @@ function DonationForm({
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] p-7 sm:p-8">
+    <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] p-6 sm:p-8 space-y-6">
+      {isBankTransferMode && (
+        <div
+          role="tablist"
+          aria-label="Donation payment options"
+          className="grid grid-cols-2 gap-1.5 rounded-2xl bg-gray-100 p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={payView === 'receipt'}
+            onClick={() => setPayView('receipt')}
+            className={
+              'min-h-[40px] rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer ' +
+              (payView === 'receipt'
+                ? 'bg-white text-[#222A59] shadow-sm'
+                : 'text-gray-600 hover:text-gray-900')
+            }
+          >
+            Donate &amp; 80G Receipt
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={payView === 'quick-qr'}
+            onClick={() => setPayView('quick-qr')}
+            className={
+              'min-h-[40px] rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer ' +
+              (payView === 'quick-qr'
+                ? 'bg-white text-[#222A59] shadow-sm'
+                : 'text-gray-600 hover:text-gray-900')
+            }
+          >
+            Quick QR Pay
+          </button>
+        </div>
+      )}
+
+      {isBankTransferMode && payView === 'quick-qr' ? (
+        <div role="tabpanel" className="space-y-5">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-3">
+              Select amount <span className="font-medium normal-case tracking-normal text-gray-400">(optional)</span>
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 mb-3">
+              {PRESETS.map((val) => (
+                <button
+                  key={val} type="button" onClick={() => handlePreset(val)}
+                  className={
+                    'min-h-[44px] py-2.5 rounded-2xl text-sm font-bold border-2 transition-all duration-200 cursor-pointer ' +
+                    (selected === val && !custom
+                      ? 'bg-[#222A59] border-[#222A59] text-white shadow-md scale-[1.02]'
+                      : 'bg-white border-gray-200 text-gray-700 hover:border-gray-400')
+                  }
+                >
+                  ₹{val.toLocaleString('en-IN')}
+                </button>
+              ))}
+            </div>
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-bold select-none">₹</span>
+              <input
+                type="text" inputMode="numeric" placeholder="Custom amount (or leave blank)"
+                value={custom} onChange={(e) => handleCustom(e.target.value)}
+                className="w-full min-h-[44px] pl-8 pr-4 py-2.5 rounded-2xl border border-gray-200 bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
+              />
+            </div>
+          </div>
+
+          <UpiQrCard amountInr={amount > 0 ? amount : undefined} />
+
+          <div className="rounded-xl bg-amber-50/80 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-3">
+            <span>Want an 80G tax receipt emailed to you?</span>
+            <button
+              type="button"
+              onClick={() => setPayView('receipt')}
+              className="font-bold text-[#222A59] underline underline-offset-2 whitespace-nowrap cursor-pointer"
+            >
+              Use receipt form
+            </button>
+          </div>
+        </div>
+      ) : (
       <motion.form
         key="form"
         initial={{ opacity: 0 }}
@@ -316,7 +400,7 @@ function DonationForm({
             <input
               type="text" inputMode="numeric" placeholder="Custom amount"
               value={custom} onChange={(e) => handleCustom(e.target.value)}
-              className="w-full pl-8 pr-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
+              className="w-full pl-8 pr-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
             />
           </div>
         </div>
@@ -352,7 +436,7 @@ function DonationForm({
                 aria-invalid={field.type === 'email' && showEmailError ? true : undefined}
                 aria-describedby={field.type === 'email' ? 'donor-email-help' : undefined}
                 className={
-                  'w-full px-4 py-3 rounded-2xl border bg-gray-50 text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:ring-2 outline-none transition-all duration-200 ' +
+                  'w-full px-4 py-3 rounded-2xl border bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:ring-2 outline-none transition-all duration-200 ' +
                   (field.type === 'email' && showEmailError
                     ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
                     : 'border-gray-200 focus:border-[#222A59] focus:ring-[#222A59]/10')
@@ -377,7 +461,7 @@ function DonationForm({
                   ) : (
                     <p className="text-gray-500">
                       {isBankTransferMode
-                        ? 'Your 80G tax receipt will be emailed here once we confirm your transfer.'
+                        ? 'Your 80G tax receipt will be emailed here once we confirm your payment.'
                         : 'Your 80G tax receipt will be emailed here right after payment.'}
                     </p>
                   )}
@@ -398,7 +482,7 @@ function DonationForm({
         <button
           type="submit"
           disabled={!amount || !name || !emailValid || loading}
-          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-full bg-brand-red text-white text-sm font-bold shadow-[0_4px_16px_rgba(217,38,38,0.28)] hover:bg-brand-red-dark hover:shadow-[0_8px_26px_rgba(217,38,38,0.38)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer"
+          className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3.5 rounded-full bg-brand-red text-white text-sm font-bold shadow-[0_4px_16px_rgba(217,38,38,0.28)] hover:bg-brand-red-dark hover:shadow-[0_8px_26px_rgba(217,38,38,0.38)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer"
         >
           {loading ? (
             <span className="flex items-center gap-2">
@@ -407,7 +491,7 @@ function DonationForm({
             </span>
           ) : (
             <>
-              <span>{isBankTransferMode ? `Donate ${displayAmount} by Bank Transfer` : `Donate ${displayAmount} Now`}</span>
+              <span>{isBankTransferMode ? `Proceed to Pay ${displayAmount} (QR / UPI)` : `Donate ${displayAmount} Now`}</span>
               <FiArrowUpRight className="w-4 h-4" />
             </>
           )}
@@ -415,13 +499,14 @@ function DonationForm({
 
         <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-gray-400 font-medium">
           <FiLock className="w-3 h-3" />
-          <span>Secure</span>
+          <span>{isBankTransferMode ? 'UPI QR · GPay / PhonePe / Paytm' : 'Secure'}</span>
           <span className="text-gray-300">·</span>
           <span>80G Tax Deductible</span>
           <span className="text-gray-300">·</span>
           <span>100% Direct Relief</span>
         </p>
       </motion.form>
+      )}
     </div>
   );
 }

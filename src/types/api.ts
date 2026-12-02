@@ -253,6 +253,12 @@ export interface BankTransferResponse {
   campaign: string;
 }
 
+export interface BankReferenceResponse {
+  success: boolean;
+  message: string;
+  donation_id?: string;
+}
+
 export interface VerifyPaymentPayload {
   razorpay_order_id?: string;
   razorpay_payment_id: string;
