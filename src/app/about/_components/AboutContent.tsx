@@ -7,11 +7,12 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Button from "@/components/ui/Button";
 import CtaBanner from "@/components/sections/CtaBanner";
+import HowWeHelp from "@/components/sections/HowWeHelp";
+import { ABOUT_PARAGRAPHS, TRUST_DETAILS } from "@/lib/campaign";
 import { paragraphs, parseTitledLines, splitHighlight, type AboutContent as AboutText } from "@/lib/content";
 import type { TeamMember } from "@/types/api";
 import {
   FiArrowUpRight,
-  FiCheckCircle,
   FiHeart,
   FiBookOpen,
   FiUserCheck,
@@ -39,14 +40,6 @@ const DEFAULT_VALUES = [
   { title: "Community", desc: "Lasting change happens when people come together. We believe everyone has a role to play." },
 ];
 const VALUE_ICONS = [FiHeart, FiFeather, FiShield, FiUserCheck, FiUsers];
-
-/* The Impact section's figures (not edited in the dashboard). */
-const IMPACT = [
-  { value: "12,500+", label: "Lives Supported", desc: "Individuals assisted with emergency & sustained care" },
-  { value: "4,800+", label: "Children Reached", desc: "Enrolled in school, after-school kits, and safe care" },
-  { value: "3,200+", label: "Families Supported", desc: "Provided nutrition, healthcare, and livelihood relief" },
-  { value: "150+", label: "Community Initiatives", desc: "Health camps, clean water, and civic welfare drives" },
-];
 
 /**
  * The About page. Story, Mission, Vision and Values come from the dashboard's Site text →
@@ -92,15 +85,14 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                   </>
                 ) : (
                   <>
-                    Building a{" "}
-                    <span className="text-brand-red">Better Tomorrow,</span>{" "}
-                    <span className="text-brand-orange">Together</span>
+                    One clear promise:{" "}
+                    <span className="text-brand-orange">you can see where every rupee goes.</span>
                   </>
                 )}
               </h1>
 
               <p className="text-gray-700 text-base sm:text-lg leading-relaxed mb-6 font-medium">
-                {storyParas[0] ?? "At Bridge of Hope, we believe that every person deserves the opportunity to live with dignity, hope, and purpose."}
+                {storyParas[0] ?? ABOUT_PARAGRAPHS[0]}
               </p>
 
               {/* Belief Pull Quote */}
@@ -110,13 +102,22 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 </p>
               </div>
 
-              {(story ? storyParas.slice(1) : [
-                "We work to support individuals and communities through education, child care, senior citizen support, medical assistance, and social service initiatives. Our aim is not only to provide immediate support, but also to create opportunities that can help people move towards a better future.",
-              ]).map((para, i, all) => (
+              {(story ? storyParas.slice(1) : ABOUT_PARAGRAPHS.slice(1)).map((para, i, all) => (
                 <p key={i} className={i === all.length - 1 ? "text-gray-600 text-sm sm:text-base leading-relaxed mb-8" : "text-gray-600 text-sm sm:text-base leading-relaxed mb-4"}>
                   {para}
                 </p>
               ))}
+
+              {TRUST_DETAILS.length > 0 && (
+                <dl className="mb-8 rounded-2xl border border-gray-200 bg-gray-50 px-4 divide-y divide-gray-200">
+                  {TRUST_DETAILS.map((row) => (
+                    <div key={row.label} className="py-2.5 text-sm">
+                      <dt className="text-xs text-gray-500">{row.label}</dt>
+                      <dd className="font-semibold text-brand-black">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
 
               <div className="flex flex-wrap items-center gap-4">
                 <Button href="/donate" size="lg">
@@ -143,7 +144,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 <div className="absolute left-0 top-0 w-[78%] h-[340px] rounded-3xl overflow-hidden shadow-2xl border-4 border-white group">
                   <Image
                     src={story?.image || SITE_IMAGES.childrenSmiling}
-                    alt={story?.image ? "" : "Teacher sharing a laugh with smiling children"}
+                    alt={story?.image ? "" : ""}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
@@ -154,29 +155,13 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 <div className="absolute right-0 bottom-4 w-[65%] h-[240px] rounded-3xl overflow-hidden shadow-2xl border-4 border-white group z-10">
                   <Image
                     src={SITE_IMAGES.volunteersAid}
-                    alt="Elderly care and companionship"
+                    alt=""
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-brand-black/40 via-transparent to-transparent" />
                 </div>
 
-                {/* Floating badge */}
-                <div className="absolute -left-3 bottom-12 z-20 bg-white/95 backdrop-blur-md px-5 py-4 rounded-2xl shadow-xl border border-gray-100 max-w-[200px]">
-                  <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-full bg-brand-red flex items-center justify-center text-white flex-shrink-0 font-black text-sm">
-                      HB
-                    </span>
-                    <div>
-                      <p className="text-xs font-bold text-brand-black uppercase tracking-wider">
-                        100% Direct
-                      </p>
-                      <p className="text-[11px] text-gray-500">
-                        Grassroots Impact
-                      </p>
-                    </div>
-                  </div>
-                </div>
               </div>
             </motion.div>
           </div>
@@ -328,30 +313,11 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 </h3>
 
                 {(mission ? paragraphs(mission.content) : [
-                  "Our mission is to serve people and communities in need by creating opportunities, providing essential support, and working towards a more caring and inclusive society.",
+                  "To support vulnerable communities with care, compassion and meaningful opportunities.",
                 ]).map((para, i) => (
                   <p key={i} className="text-gray-700 text-sm sm:text-base leading-relaxed mb-6 font-medium">{para}</p>
                 ))}
 
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4">
-                  We focus our efforts on areas where support can create a meaningful difference:
-                </p>
-
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                  {[
-                    "Education and learning opportunities",
-                    "Child and orphan care",
-                    "Elderly care and support",
-                    "Medical assistance",
-                    "Community development",
-                    "Social welfare initiatives",
-                  ].map((point) => (
-                    <li key={point} className="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-gray-800">
-                      <FiCheckCircle className="w-4 h-4 text-brand-red flex-shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
 
               <div className="pt-4 border-t border-gray-100">
@@ -397,7 +363,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 </h3>
 
                 {(vision ? paragraphs(vision.content) : [
-                  "We envision a society where every child has access to education, every senior citizen can live with dignity, and people facing difficult circumstances can find the support they need.",
+                  "A world where everyone has the opportunity to live with dignity, hope and a better future.",
                 ]).map((para, i) => (
                   <p key={i} className="text-gray-200 text-sm sm:text-base leading-relaxed mb-6 font-medium">{para}</p>
                 ))}
@@ -440,111 +406,8 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
         </div>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          4. WHAT WE DO: Creating Impact Where It Matters
-      ───────────────────────────────────────────────────────────── */}
-      <section className="py-20 bg-gray-50 border-t border-gray-100">
-        <div className="container-site">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <SectionLabel>What We Do</SectionLabel>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-black tracking-tight mt-2 mb-3">
-              Creating Impact Where{" "}
-              <span className="text-brand-orange">It Matters</span>
-            </h2>
-            <p className="text-gray-600 text-base sm:text-lg leading-relaxed">
-              Our initiatives focus on some of the most important needs within our communities.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {[
-              {
-                title: "Education",
-                icon: FiBookOpen,
-                desc: "We believe education can open doors to opportunities and transform lives. We support children and young people with educational resources and assistance wherever possible.",
-                image: SITE_IMAGES.childStudying,
-                tag: "Learning & Future",
-              },
-              {
-                title: "Child Care",
-                icon: FiSmile,
-                desc: "Every child deserves safety, care, education, and the opportunity to grow in a supportive environment. We work to provide support to children who need it most.",
-                image: SITE_IMAGES.childrenSmiling,
-                tag: "Safety & Dignity",
-              },
-              {
-                title: "Elderly Care",
-                icon: FiHeart,
-                desc: "We believe growing older should come with dignity, care, and respect. Our initiatives aim to support elderly people with essential needs and compassionate care.",
-                image: SITE_IMAGES.elderlyCare,
-                tag: "Comfort & Respect",
-              },
-              {
-                title: "Medical Support",
-                icon: FiActivity,
-                desc: "Medical needs can place a significant burden on individuals and families. We work to provide assistance for essential healthcare needs wherever our resources allow.",
-                image: SITE_IMAGES.healthWorker,
-                tag: "Essential Health",
-              },
-              {
-                title: "Social Service",
-                icon: FiUsers,
-                desc: "We respond to community needs through various social welfare initiatives, bringing people and resources together to support those facing difficult circumstances.",
-                image: SITE_IMAGES.volunteerGroup,
-                tag: "Welfare & Unity",
-              },
-            ].map((item, idx) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className="group bg-white rounded-3xl overflow-hidden border border-gray-200/80 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="relative h-48 sm:h-52 w-full overflow-hidden">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      className="object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-black/70 via-transparent to-transparent" />
-                    <span className="absolute top-4 left-4 inline-block px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-brand-red text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
-                      {item.tag}
-                    </span>
-                  </div>
-
-                  <div className="p-6 sm:p-7">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-brand-red-light text-brand-red flex items-center justify-center flex-shrink-0">
-                        <item.icon className="w-5 h-5" />
-                      </div>
-                      <h3 className="text-xl font-bold text-brand-black group-hover:text-brand-red transition-colors">
-                        {item.title}
-                      </h3>
-                    </div>
-                    <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-6 pb-6 pt-0">
-                  <Link
-                    href="/donate"
-                    className="inline-flex items-center gap-2 text-xs font-bold text-brand-red hover:text-brand-red-dark group-hover:underline"
-                  >
-                    <span>Support {item.title}</span>
-                    <FiArrowUpRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 4. The active programme only */}
+      <HowWeHelp />
 
       {/* ─────────────────────────────────────────────────────────────
           5. OUR VALUES
@@ -716,51 +579,6 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          7. OUR IMPACT: Together, We Are Making a Difference
-      ───────────────────────────────────────────────────────────── */}
-      <section className="py-20 sm:py-24 bg-white">
-        <div className="container-site">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <SectionLabel>Our Impact</SectionLabel>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-black tracking-tight mt-2 mb-3">
-              Together, We Are Making a{" "}
-              <span className="text-brand-orange">Difference</span>
-            </h2>
-            <p className="text-gray-600 text-base sm:text-lg leading-relaxed">
-              Our journey is powered by the generosity of donors, volunteers, partners, and community members who believe in creating positive change.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-8">
-            {IMPACT.map((stat, idx) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className="p-8 rounded-3xl bg-gray-50 border-2 border-gray-100 text-center hover:border-brand-red transition-all duration-300 hover:shadow-xl group"
-              >
-                <p className="text-4xl sm:text-5xl font-black text-brand-red group-hover:scale-105 transition-transform duration-300 mb-2">
-                  {stat.value}
-                </p>
-                <h3 className="text-base sm:text-lg font-bold text-brand-black mb-1">
-                  {stat.label}
-                </h3>
-                <p className="text-xs text-gray-500 leading-relaxed">
-                  {stat.desc}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-
-          <p className="text-center text-xs text-gray-400 italic">
-            *Replace these figures with verified numbers before publishing.
-          </p>
-        </div>
-      </section>
-
-      {/* ─────────────────────────────────────────────────────────────
           8. BE PART OF THE CHANGE: Hope Grows When We Share It
       ───────────────────────────────────────────────────────────── */}
       <section className="py-20 bg-gray-50 border-y border-gray-200/80">
@@ -883,7 +701,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
               </p>
 
               <p className="text-gray-200 text-sm sm:text-base leading-relaxed mb-8 max-w-2xl mx-auto">
-                At Bridge of Hope, we are committed to continuing this journey with compassion, responsibility, and the support of people who believe that a better future is possible.
+                At Bridge of Hope, we are committed to this work with compassion, responsibility, and the support of people who believe that a better future is possible.
               </p>
 
               <div className="inline-block p-4 sm:p-6 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md mb-8 shadow-sm">

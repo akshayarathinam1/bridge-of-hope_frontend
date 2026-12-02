@@ -38,3 +38,23 @@ They are placeholders until more of the foundation's own photos are available.
 | portrait-man-1.jpg | https://images.unsplash.com/photo-1742981365880-698cfb84492d |
 | portrait-man-2.jpg | https://images.unsplash.com/photo-1771244688590-1e481dba1b5a |
 | portrait-woman-2.jpg | https://images.unsplash.com/photo-1770627016447-cb9d29ed0398 |
+
+## Pexels placeholders
+
+From [Pexels](https://www.pexels.com), used under the [Pexels License](https://www.pexels.com/license/)
+(free for commercial use, attribution not required).
+
+| File | Pexels source |
+|---|---|
+| hero-braille.jpg | https://www.pexels.com/photo/person-sitting-on-sofa-while-holding-a-braille-6609518/ (Tima Miroshnichenko) |
+| fundraiser-cane.jpg | https://www.pexels.com/photo/8327650/ |
+| fundraiser-eye-test.jpg | https://www.pexels.com/photo/5715882/ |
+
+## Source to be confirmed
+
+Confirm the licence and consent before publishing.
+
+| File | Used for |
+|---|---|
+| hero-students.webp | Home page hero (supplied by the foundation, 2 Dec 2026) |
+| dress-handover.webp | Dress fundraiser card (supplied by the foundation, 2 Dec 2026; looks AI-generated) |

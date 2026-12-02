@@ -36,6 +36,11 @@ export function causeImageOverride(slug: string, name?: string): string | undefi
 
 export const SITE_IMAGES = {
   hero: '/assets/hero-children.jpg',
+  heroBraille: '/assets/hero-braille.jpg',
+  heroStudents: '/assets/hero-students.webp',
+  dressHandover: '/assets/dress-handover.webp',
+  fundraiserCane: '/assets/fundraiser-cane.jpg',
+  fundraiserEyeTest: '/assets/fundraiser-eye-test.jpg',
   childrenSmiling: '/assets/teacher-children-smiling.jpg',
   educationClassroom: '/assets/teacher-classroom.jpg',
   medicalCamp: '/assets/medical-camp.jpg',

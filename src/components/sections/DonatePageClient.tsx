@@ -9,28 +9,69 @@ import {
   FiHome,
   FiHeart,
   FiActivity,
-  FiUsers,
-  FiShield,
   FiEye,
-  FiAward,
+  FiUsers,
   FiArrowUpRight,
-  FiCheckCircle,
   FiLock,
   FiAlertCircle,
 } from 'react-icons/fi';
+import type { IconType } from 'react-icons';
+import { DeadlineNote } from '@/components/CampaignDeadline';
 import SectionLabel from '@/components/ui/SectionLabel';
 import { apiMutate } from '@/lib/api';
 import { friendlyPaymentError, NETWORK_ERROR_MESSAGE, VERIFY_ERROR_MESSAGE } from '@/lib/paymentErrors';
 import { isValidEmail, rememberReceiptEmail, suggestEmailFix } from '@/lib/emailCheck';
 import { lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from '@/lib/inputFilters';
+import { FUNDRAISER_ICONS } from '@/lib/initiatives';
 import { isBankTransferMode } from '@/lib/payments';
 import BankTransferDetails from '@/components/sections/BankTransferDetails';
 import UpiQrCard from '@/components/sections/UpiQrCard';
+import {
+  BLIND_CAMPAIGN_SLUG,
+  CAMPAIGN_PERIOD,
+  DEFAULT_AMOUNT,
+  DONATION_NOTE,
+  FUNDRAISERS,
+  HERO_SUBLINE,
+  PRESET_AMOUNTS as PRESETS,
+  giftLabelFor,
+} from '@/lib/campaign';
 import type { BankTransferResponse, CreateOrderResponse, VerifyResponse } from '@/types/api';
 
 /* ─── Program Data ──────────────────────────────────────────────────────── */
 
-const programs = [
+interface Cause {
+  key: string;
+  label: string;
+  icon: IconType;
+  heading: string;
+  tagline: string;
+  description: string;
+  programHref: string;
+  campaignSlug: string;
+}
+
+const programs: Cause[] = [
+  {
+    key: 'blind-children',
+    label: 'Blind Children Campaign',
+    icon: FiHeart,
+    heading: 'Light up a blind child’s classroom',
+    tagline: 'Give a blind child the power to learn.',
+    description: HERO_SUBLINE,
+    programHref: '/programs/blind-children',
+    campaignSlug: BLIND_CAMPAIGN_SLUG,
+  },
+  ...FUNDRAISERS.map((f) => ({
+    key: f.slug,
+    label: f.label,
+    icon: FUNDRAISER_ICONS[f.slug] ?? FiEye,
+    heading: f.title,
+    tagline: `Helping blind children ${CAMPAIGN_PERIOD}.`,
+    description: f.reason,
+    programHref: '/programs/blind-children',
+    campaignSlug: f.slug,
+  })),
   {
     key: 'education',
     label: 'Education',
@@ -38,12 +79,7 @@ const programs = [
     heading: 'Support Education',
     tagline: 'Every Child Deserves a Chance to Learn.',
     description:
-      'Education opens doors to opportunity, confidence, and a brighter future. Your support helps children access learning, resources, and the tools they need to succeed.',
-    stats: [
-      { value: '4,800+', label: 'Students' },
-      { value: '42', label: 'Schools' },
-      { value: '6,500+', label: 'Kits Given' },
-    ],
+      'Education opens doors to opportunity, confidence, and a brighter future. We aim to support children in accessing learning opportunities and building a strong foundation for life.',
     programHref: '/programs/education',
     campaignSlug: 'education',
   },
@@ -51,15 +87,10 @@ const programs = [
     key: 'orphanage',
     label: 'Child Care',
     icon: FiHome,
-    heading: 'Support Child & Orphan Care',
+    heading: 'Support Child Care',
     tagline: 'Every Child Deserves Care and Compassion.',
     description:
-      'Every child deserves to feel safe, loved, and supported. Your contribution helps provide essential daily care, nutrition, and a nurturing environment for vulnerable children.',
-    stats: [
-      { value: '1,200+', label: 'Children' },
-      { value: '14', label: 'Care Centres' },
-      { value: '120K+', label: 'Meals Served' },
-    ],
+      'Every child deserves to feel safe, valued, and supported. We aim to support children in need by focusing on their well-being, essential needs, and opportunities for a better future.',
     programHref: '/programs/child-orphan-care',
     campaignSlug: 'child-orphan-care',
   },
@@ -70,12 +101,7 @@ const programs = [
     heading: 'Support Elderly Care',
     tagline: 'Every Elder Deserves Dignity and Respect.',
     description:
-      'Older adults deserve care, comfort, and companionship. Your support provides essential needs, medical assistance, and meaningful companionship to seniors in need.',
-    stats: [
-      { value: '850+', label: 'Elders' },
-      { value: '9', label: 'Care Homes' },
-      { value: '600+', label: 'Kits / Month' },
-    ],
+      'Older adults deserve care, comfort, and companionship. We aim to support elderly people in need and promote a life filled with dignity, respect, and compassion.',
     programHref: '/programs/elderly-care',
     campaignSlug: 'elderly-care',
   },
@@ -86,43 +112,24 @@ const programs = [
     heading: 'Support Medical Care',
     tagline: 'Healthcare Is a Need, Not a Privilege.',
     description:
-      'Access to healthcare can save lives. Your contribution helps individuals and families facing medical challenges receive the support and care they deserve.',
-    stats: [
-      { value: '3,200+', label: 'Families' },
-      { value: '150+', label: 'Health Camps' },
-      { value: '180+', label: 'Surgeries' },
-    ],
+      'Access to healthcare can make a meaningful difference in people’s lives. We aim to support individuals and families facing medical difficulties through essential assistance and community health initiatives.',
     programHref: '/programs/medical-support',
     campaignSlug: 'medical-support',
   },
   {
-    key: 'social-service',
+    key: 'social-services',
     label: 'Social Service',
     icon: FiUsers,
-    heading: 'Support Our Mission',
+    heading: 'Support Social Service',
     tagline: 'A Small Act of Kindness Can Create Lasting Change.',
     description:
-      'A helping hand can bring hope when it matters most. Your support helps individuals and families facing hardship and builds stronger, more caring communities.',
-    stats: [
-      { value: '12,500+', label: 'People Reached' },
-      { value: '75+', label: 'Relief Drives' },
-      { value: '8,200+', label: 'Ration Kits' },
-    ],
+      'A helping hand can bring hope when it matters most. Through social service, we aim to support individuals and families facing challenges and contribute to stronger, more caring communities.',
     programHref: '/programs/social-services',
     campaignSlug: 'social-services',
   },
-] as const;
-
-type ProgramKey = (typeof programs)[number]['key'];
-
-const PRESETS = [500, 1000, 2500, 5000];
-
-const trustItems = [
-  { icon: FiShield, label: '80G Tax Deductible' },
-  { icon: FiHeart, label: '100% Direct Relief' },
-  { icon: FiEye, label: 'Transparent Impact' },
-  { icon: FiAward, label: 'Verified Non-Profit' },
 ];
+
+const isBlindGift = (key: string) => FUNDRAISERS.some((f) => f.slug === key);
 
 /* ─── Donation Form ──────────────────────────────────────────────────────── */
 
@@ -135,7 +142,7 @@ function DonationForm({
   programName: string;
 }) {
   const router = useRouter();
-  const [selected, setSelected] = useState(1000);
+  const [selected, setSelected] = useState(DEFAULT_AMOUNT);
   const [custom, setCustom] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -307,7 +314,7 @@ function DonationForm({
                 : 'text-gray-600 hover:text-gray-900')
             }
           >
-            Donate &amp; 80G Receipt
+            Donate &amp; Get Receipt
           </button>
           <button
             type="button"
@@ -359,8 +366,8 @@ function DonationForm({
 
           <UpiQrCard amountInr={amount > 0 ? amount : undefined} />
 
-          <div className="rounded-xl bg-amber-50/80 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-3">
-            <span>Want an 80G tax receipt emailed to you?</span>
+          <div className="rounded-xl bg-brand-orange-light border border-brand-orange/30 px-3.5 py-2.5 text-xs text-brand-navy flex items-center justify-between gap-3">
+            <span>Want a receipt emailed to you?</span>
             <button
               type="button"
               onClick={() => setPayView('receipt')}
@@ -403,6 +410,9 @@ function DonationForm({
               className="w-full pl-8 pr-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
             />
           </div>
+          {!custom && giftLabelFor(selected) && (
+            <p className="mt-2 text-xs font-semibold text-gray-700">Gives: {giftLabelFor(selected)}</p>
+          )}
         </div>
 
         <div className="border-t border-gray-100" />
@@ -447,12 +457,12 @@ function DonationForm({
                   {showEmailError ? (
                     <p className="text-red-600">Please enter a valid email address, like name@example.com.</p>
                   ) : emailSuggestion ? (
-                    <p className="text-amber-700">
+                    <p className="text-brand-navy">
                       Did you mean{' '}
                       <button
                         type="button"
                         onClick={() => setEmail(emailSuggestion)}
-                        className="font-semibold underline underline-offset-2 hover:text-amber-900 cursor-pointer"
+                        className="font-semibold underline underline-offset-2 hover:text-brand-orange cursor-pointer"
                       >
                         {emailSuggestion}
                       </button>
@@ -461,8 +471,8 @@ function DonationForm({
                   ) : (
                     <p className="text-gray-500">
                       {isBankTransferMode
-                        ? 'Your 80G tax receipt will be emailed here once we confirm your payment.'
-                        : 'Your 80G tax receipt will be emailed here right after payment.'}
+                        ? 'Your receipt will be emailed here once we confirm your payment.'
+                        : 'Your receipt will be emailed here right after payment.'}
                     </p>
                   )}
                 </div>
@@ -500,11 +510,8 @@ function DonationForm({
         <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-gray-400 font-medium">
           <FiLock className="w-3 h-3" />
           <span>{isBankTransferMode ? 'UPI QR · GPay / PhonePe / Paytm' : 'Secure'}</span>
-          <span className="text-gray-300">·</span>
-          <span>80G Tax Deductible</span>
-          <span className="text-gray-300">·</span>
-          <span>100% Direct Relief</span>
         </p>
+        <p className="text-center text-xs text-gray-500">{DONATION_NOTE}</p>
       </motion.form>
       )}
     </div>
@@ -515,23 +522,24 @@ function DonationForm({
 
 export default function DonatePageClient() {
   const searchParams = useSearchParams();
-  const causeParam = searchParams.get('cause') as ProgramKey | null;
+  const causeParam = searchParams.get('cause');
   const validKey =
     causeParam && programs.some((p) => p.key === causeParam)
       ? causeParam
-      : 'education';
+      : 'blind-children';
 
-  const [activeKey, setActiveKey] = useState<ProgramKey>(validKey);
+  const [activeKey, setActiveKey] = useState<string>(validKey);
 
   /* Sync if URL param changes (e.g. back/forward navigation) */
   useEffect(() => {
     if (causeParam && programs.some((p) => p.key === causeParam)) {
-      setActiveKey(causeParam as ProgramKey);
+      setActiveKey(causeParam);
     }
   }, [causeParam]);
 
   const active = programs.find((p) => p.key === activeKey)!;
   const Icon = active.icon;
+  const isBlind = activeKey.startsWith('blind-');
 
   return (
     <>
@@ -539,16 +547,20 @@ export default function DonatePageClient() {
       <section className="py-10 bg-gray-50 border-b border-gray-100">
         <div className="container-site">
           <p className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-4 text-center">
-            Select a Program to Support
+            Choose a cause
           </p>
+          {/* One tab per cause; a link to a single blind gift highlights the Blind Children tab */}
           <div className="flex flex-wrap justify-center gap-2.5">
-            {programs.map((prog) => {
+            {programs.filter((prog) => !isBlindGift(prog.key)).map((prog) => {
               const BtnIcon = prog.icon;
-              const isActive = prog.key === activeKey;
+              const isBlindTab = prog.key === BLIND_CAMPAIGN_SLUG;
+              const isActive = isBlindTab ? isBlind : prog.key === activeKey;
               return (
                 <button
                   key={prog.key}
+                  type="button"
                   onClick={() => setActiveKey(prog.key)}
+                  aria-pressed={isActive}
                   className={
                     'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all duration-200 cursor-pointer ' +
                     (isActive
@@ -557,7 +569,7 @@ export default function DonatePageClient() {
                   }
                 >
                   <BtnIcon className="w-4 h-4" />
-                  {prog.label}
+                  {isBlindTab ? 'Blind Children' : prog.label}
                 </button>
               );
             })}
@@ -599,23 +611,13 @@ export default function DonatePageClient() {
                   {active.description}
                 </p>
 
-                <div className="border-t border-gray-100 mb-8" />
-
-                {/* Stats */}
-                <div className="grid grid-cols-3 gap-3 mb-8">
-                  {active.stats.map((stat, i) => (
-                    <div key={i} className="bg-gray-50 border border-gray-100 rounded-2xl px-4 py-4 text-center">
-                      <p className="text-xl sm:text-2xl font-black text-brand-black mb-0.5">{stat.value}</p>
-                      <p className="text-[11px] text-gray-500 font-medium leading-tight">{stat.label}</p>
-                    </div>
-                  ))}
-                </div>
+                {active.key.startsWith('blind-') && <DeadlineNote className="mb-6" />}
 
                 <Link
                   href={active.programHref}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-red hover:underline underline-offset-4"
                 >
-                  Learn more about this program
+                  Learn more
                   <FiArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -629,24 +631,6 @@ export default function DonatePageClient() {
         </div>
       </section>
 
-      {/* ── TRUST BAR ─────────────────────────────────────────────────── */}
-      <section className="py-10 bg-gray-50 border-y border-gray-100">
-        <div className="container-site">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-            {trustItems.map((item, i) => {
-              const TrustIcon = item.icon;
-              return (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center flex-shrink-0">
-                    <TrustIcon className="w-4 h-4 text-brand-red" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-semibold text-gray-700">{item.label}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
     </>
   );
 }

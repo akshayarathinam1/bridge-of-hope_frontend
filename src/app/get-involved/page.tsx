@@ -43,12 +43,12 @@ const AVAILABILITY = [
   'Flexible / Anytime',
 ];
 
-/* ─── Why volunteer stats ─────────────────────────────────────────────────── */
+/* ─── Why volunteer ─────────────────────────────────────────────────── */
 const WHY_ITEMS = [
-  { icon: FiHeart, title: 'Real Impact', desc: 'Your time directly touches lives in our community programmes.' },
-  { icon: FiUsers, title: 'Join 250+ Volunteers', desc: 'Be part of a passionate, motivated team across Chennai.' },
-  { icon: FiCalendar, title: 'Flexible Schedule', desc: 'Volunteer on weekdays, weekends, or one-off events — your choice.' },
-  { icon: FiBookOpen, title: 'Skill Development', desc: 'Gain hands-on experience in social work, healthcare & education.' },
+  { icon: FiHeart, title: 'Help In Person', desc: 'Join our first handover day and help the Braille kits and canes reach the children.' },
+  { icon: FiUsers, title: 'Start With Us', desc: 'We are beginning in Chennai, with blind children first.' },
+  { icon: FiCalendar, title: 'Flexible Schedule', desc: 'Tell us when you are free: weekdays, weekends or one-off events.' },
+  { icon: FiBookOpen, title: 'Use Your Skills', desc: 'Tell us what you are good at and we will see where it helps.' },
 ];
 
 export default function GetInvolvedPage() {

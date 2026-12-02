@@ -20,7 +20,7 @@ const DONATE_CAUSE: Record<string, string> = {
   'child-orphan-care': 'orphanage',
   'elderly-care': 'old-age',
   'medical-support': 'medical',
-  'social-services': 'social-service',
+  'social-services': 'social-services',
 };
 
 export const programHref = (slug: string) => `/programs/${slug}`;

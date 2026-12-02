@@ -61,7 +61,7 @@ function CopyRow({
     <div
       className={
         'flex items-center justify-between gap-3 px-3.5 py-2.5 ' +
-        (highlight ? 'bg-amber-50 border border-amber-200 rounded-xl' : '')
+        (highlight ? 'bg-brand-orange-light border border-brand-orange/30 rounded-xl' : '')
       }
     >
       <div className="min-w-0">
@@ -95,7 +95,7 @@ function CopyRow({
 /**
  * Shown after a pre-Razorpay donation pledge is recorded: clickable Kotak UPI QR
  * + UPI app deep links, reference code, expandable bank details, and optional UTR
- * submission so an admin can confirm and issue the 80G tax receipt.
+ * submission so an admin can confirm and issue the receipt.
  */
 export default function BankTransferDetails({
   donationId,
@@ -195,7 +195,7 @@ export default function BankTransferDetails({
       )}
 
       {!hasBankAccount && !BANK_DETAILS.upiId && (
-        <div className="flex items-center gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+        <div className="flex items-center gap-2 text-sm text-brand-navy bg-brand-orange-light border border-brand-orange/30 rounded-xl px-4 py-3">
           <FiAlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <span>Our payment details are being updated. Please message us on WhatsApp and we&apos;ll share them right away.</span>
         </div>
@@ -209,7 +209,7 @@ export default function BankTransferDetails({
             <div>
               <p className="font-bold">Transaction ID received</p>
               <p className="text-emerald-700 mt-0.5">
-                Thank you! We&apos;ll match your payment and email your 80G receipt within 1–2 working days.
+                Thank you! We&apos;ll match your payment and email your receipt within 1–2 working days.
               </p>
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function BankTransferDetails({
               </button>
             </div>
             <p id={utrHelpId} aria-live="polite" className={`text-xs ${utrError ? 'text-red-600' : 'text-gray-500'}`}>
-              {utrError || 'Helps our team confirm your payment and send your 80G receipt faster.'}
+              {utrError || 'Helps our team confirm your payment and send your receipt faster.'}
             </p>
           </form>
         )}
@@ -280,7 +280,7 @@ export default function BankTransferDetails({
       </div>
 
       <p className="text-center text-[11px] text-gray-400 leading-relaxed">
-        Your 80G receipt will be emailed once we confirm the payment (usually within 1–2 working days).
+        Your receipt will be emailed once we confirm the payment (usually within 1–2 working days).
       </p>
     </motion.div>
   );

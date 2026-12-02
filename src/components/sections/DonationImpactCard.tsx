@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
+import { DeadlineNote } from '@/components/CampaignDeadline';
 import SectionLabel from "@/components/ui/SectionLabel";
 import {
   FiArrowLeft,
@@ -18,18 +20,27 @@ import { isValidEmail, rememberReceiptEmail, suggestEmailFix } from "@/lib/email
 import { digitsOnly, lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from "@/lib/inputFilters";
 import { isBankTransferMode } from "@/lib/payments";
 import BankTransferDetails from "@/components/sections/BankTransferDetails";
+import {
+  BLIND_CAMPAIGN_SLUG,
+  DEFAULT_AMOUNT,
+  DONATION_NOTE,
+  PRESET_AMOUNTS,
+  TRUST,
+  TRUST_BOX_TEXT,
+  giftLabelFor,
+  giftsPriced,
+} from "@/lib/campaign";
 import type { BankTransferResponse, CreateOrderResponse, VerifyResponse } from "@/types/api";
 
 /* `id` is the backend campaign slug (see seed_dev.py and the admin dashboard's causes). */
 const CAUSES = [
+  { id: BLIND_CAMPAIGN_SLUG, label: "Blind Children Campaign" },
   { id: "education", label: "Child Education" },
   { id: "child-orphan-care", label: "Child Care" },
   { id: "elderly-care", label: "Elderly Care" },
   { id: "medical-support", label: "Medical Support" },
-  { id: "social-services", label: "Social Service" },
 ];
 
-const QUICK_AMOUNTS = [500, 1000, 2500, 5000];
 const MIN_AMOUNT = 100;
 const MAX_AMOUNT = 10_00_000;
 const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
@@ -41,10 +52,10 @@ export default function DonationImpactCard() {
 
   // Step 1 State
   const [step, setStep] = useState<Step>("step1");
-  const [selectedAmount, setSelectedAmount] = useState<number>(1000);
+  const [selectedAmount, setSelectedAmount] = useState<number>(DEFAULT_AMOUNT);
   const [isCustom, setIsCustom] = useState<boolean>(false);
   const [customAmount, setCustomAmount] = useState<string>("");
-  const [cause, setCause] = useState<string>("education");
+  const [cause, setCause] = useState<string>(BLIND_CAMPAIGN_SLUG);
 
   // Step 2 State
   const [fullName, setFullName] = useState<string>("");
@@ -62,7 +73,7 @@ export default function DonationImpactCard() {
   const amount = isCustom ? Number(customAmount) || 0 : selectedAmount;
   const amountValid = amount >= MIN_AMOUNT && amount <= MAX_AMOUNT;
   const formattedAmount = `₹${amount.toLocaleString("en-IN")}`;
-  const selectedCauseLabel = CAUSES.find((c) => c.id === cause)?.label || "Child Education";
+  const selectedCauseLabel = CAUSES.find((c) => c.id === cause)?.label || CAUSES[0].label;
 
   const emailValid = isValidEmail(email);
   const emailSuggestion = emailValid ? suggestEmailFix(email) : null;
@@ -194,7 +205,7 @@ export default function DonationImpactCard() {
       <div className="absolute inset-x-0 top-0 h-[45%] min-h-[260px] bg-[#032a6a] z-0 overflow-hidden">
         <Image
           src={SITE_IMAGES.childrenSmiling}
-          alt="Community background"
+          alt=""
           fill
           className="object-cover object-center opacity-85"
         />
@@ -208,12 +219,16 @@ export default function DonationImpactCard() {
       <div className="relative z-10 container-site flex flex-col items-center">
         {/* Section Heading */}
         <div className="w-full max-w-4xl mb-6 sm:mb-8 text-center sm:text-left">
-          <SectionLabel light>Start Donating to Poor People</SectionLabel>
+          <SectionLabel light>Step 1: Choose your gift</SectionLabel>
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.18] sm:leading-[1.1] tracking-tight mt-2">
-            Join The <span className="text-brand-red">Community</span> To Give{" "}
-            <br className="hidden sm:inline" />
-            Education &amp; Care For People In Need
+            Light up a blind child&rsquo;s classroom
           </h2>
+          <p className="mt-3 text-sm sm:text-base text-white/90">
+            {giftsPriced
+              ? "Choose an amount. Each one is matched to something real a child receives."
+              : "Choose an amount."}
+          </p>
+          <DeadlineNote dark className="mt-2" />
         </div>
 
         {/* ── White Card — centered, straddles dark/white boundary ── */}
@@ -241,11 +256,10 @@ export default function DonationImpactCard() {
                 >
                   <div>
                     {/* Header */}
-                    <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
+                    <div className="pb-3 mb-4 border-b border-gray-100">
                       <span className="text-xs font-bold text-brand-red uppercase tracking-wider">
-                        STEP 1 — START YOUR DONATION
+                        STEP 1: CHOOSE YOUR GIFT
                       </span>
-                      <span className="text-[11px] text-gray-400 font-medium">100% Tax Deductible</span>
                     </div>
 
                     {/* Donation Amount */}
@@ -254,7 +268,7 @@ export default function DonationImpactCard() {
                         Donation Amount
                       </label>
                       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-2">
-                        {QUICK_AMOUNTS.map((amt) => (
+                        {PRESET_AMOUNTS.map((amt) => (
                           <button
                             key={amt}
                             type="button"
@@ -283,6 +297,10 @@ export default function DonationImpactCard() {
                           Custom
                         </button>
                       </div>
+
+                      {!isCustom && giftLabelFor(selectedAmount) && (
+                        <p className="text-xs font-semibold text-gray-700">Gives: {giftLabelFor(selectedAmount)}</p>
+                      )}
 
                       {/* Custom Input when active */}
                       {isCustom && (
@@ -341,6 +359,7 @@ export default function DonationImpactCard() {
                   >
                     <span>Continue with {formattedAmount} →</span>
                   </button>
+                  <p className="mt-3 text-center text-xs text-gray-500">{DONATION_NOTE}</p>
                   {isCustom && customAmount !== "" && !amountValid && (
                     <p className="mt-2 text-center text-[11px] text-red-600">
                       Please enter an amount between ₹{MIN_AMOUNT} and ₹{MAX_AMOUNT.toLocaleString("en-IN")}.
@@ -365,7 +384,7 @@ export default function DonationImpactCard() {
                     {/* Header */}
                     <div className="pb-3 mb-4 border-b border-gray-100">
                       <span className="text-xs font-bold text-brand-red uppercase tracking-wider block mb-1">
-                        STEP 2 — YOUR DETAILS
+                        STEP 2: YOUR DETAILS
                       </span>
                       <p className="text-xs text-gray-500">
                         Help us create your donation record and receipt.
@@ -412,12 +431,12 @@ export default function DonationImpactCard() {
                           {showEmailError ? (
                             <p className="text-red-600">Please enter a valid email address, like name@example.com.</p>
                           ) : emailSuggestion ? (
-                            <p className="text-amber-700">
+                            <p className="text-brand-navy">
                               Did you mean{" "}
                               <button
                                 type="button"
                                 onClick={() => setEmail(emailSuggestion)}
-                                className="font-semibold underline underline-offset-2 hover:text-amber-900"
+                                className="font-semibold underline underline-offset-2 hover:text-brand-orange"
                               >
                                 {emailSuggestion}
                               </button>
@@ -448,13 +467,15 @@ export default function DonationImpactCard() {
                           aria-invalid={mobile && !phoneValid ? true : undefined}
                           className="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs sm:text-sm font-medium text-brand-black outline-none focus:border-brand-red"
                         />
-                        {mobile && !phoneValid && (
+                        {mobile && !phoneValid ? (
                           <p className="mt-1 text-[11px] text-red-600">{PHONE_TITLE}.</p>
+                        ) : (
+                          <p className="mt-1 text-[11px] text-gray-500">Add this to get your update on WhatsApp.</p>
                         )}
                       </div>
 
-                      {/* Tax Benefits Checkbox */}
-                      <div className="pt-1">
+                      {/* Tax Benefits Checkbox: only once 80G is approved (TRUST.taxReceiptsActive) */}
+                      {TRUST.taxReceiptsActive && <div className="pt-1">
                         <label className="flex items-center gap-2 cursor-pointer select-none">
                           <input
                             type="checkbox"
@@ -487,7 +508,7 @@ export default function DonationImpactCard() {
                             </p>
                           </div>
                         )}
-                      </div>
+                      </div>}
                     </div>
                   </div>
 
@@ -615,10 +636,10 @@ export default function DonationImpactCard() {
           </div>
 
           {/* ── Right Column: Hero image with torn brush edge (col-span-5) ── */}
-          <div className="lg:col-span-5 relative min-h-[340px] lg:min-h-0 overflow-hidden bg-gray-100 hidden sm:block">
+          <div className="lg:col-span-5 relative min-h-[340px] lg:min-h-0 overflow-hidden bg-gray-100">
             <Image
-              src={SITE_IMAGES.volunteersAid}
-              alt="Smiling child receiving support — Bridge of Hope"
+              src={SITE_IMAGES.educationClassroom}
+              alt=""
               fill
               className="object-cover object-center"
             />
@@ -631,14 +652,13 @@ export default function DonationImpactCard() {
                   "polygon(0 0, 60% 0, 100% 4%, 80% 9%, 100% 14%, 70% 19%, 95% 24%, 75% 30%, 100% 35%, 65% 40%, 100% 46%, 70% 52%, 100% 57%, 80% 62%, 100% 67%, 75% 72%, 95% 77%, 65% 82%, 90% 87%, 60% 92%, 100% 97%, 100% 100%, 0 100%)",
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-black/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-black/95 via-brand-black/60 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6 text-white">
-              <span className="inline-block px-3 py-1 rounded-full bg-brand-red text-white text-[11px] font-bold uppercase tracking-wider mb-2">
-                100% Direct Relief
-              </span>
-              <p className="text-xs sm:text-sm font-bold leading-snug text-white drop-shadow-md">
-                Every rupee is audited, recorded, and deployed directly to provide education, nutrition, and healthcare.
-              </p>
+              <h3 className="text-xl sm:text-2xl font-extrabold leading-snug mb-2">See where every rupee goes</h3>
+              <p className="text-sm leading-relaxed text-white/95 mb-3">{TRUST_BOX_TEXT}</p>
+              <Link href="/updates" className="text-sm font-bold underline underline-offset-4">
+                Open the Updates page
+              </Link>
             </div>
           </div>
         </motion.div>

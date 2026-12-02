@@ -5,38 +5,11 @@ import SectionLabel from "@/components/ui/SectionLabel";
 import SectionHeading from "@/components/ui/SectionHeading";
 import FaqAccordion from "./FaqAccordion";
 import { SITE_IMAGES } from '@/lib/images';
-
-/* ─── Fallback data shown when backend is unreachable ─────────────────────── */
-const FALLBACK: FAQ[] = [
-  {
-    question: "Is my donation eligible for 80G tax exemption in India?",
-    answer:
-      "Yes! Bridge of Hope is registered under Section 80G of the Income Tax Act. You will immediately receive an official 80G tax exemption receipt via email for all eligible donations.",
-    display_order: 1,
-  },
-  {
-    question: "How are my donated funds utilized and audited?",
-    answer:
-      "Over 88% of all funds directly support grassroots field programs – providing tuition fees, school meals, medical aid, and elderly hospice care. We undergo annual independent audits and publish our verified statements.",
-    display_order: 2,
-  },
-  {
-    question: "Can I visit the orphanage or elder care home in person?",
-    answer:
-      "Absolutely! We welcome donors, mentors, and families to visit our care centers in Chennai. Please contact our volunteer desk 48 hours ahead so our coordinators can give you a guided tour.",
-    display_order: 3,
-  },
-  {
-    question: "How can our company partner with Bridge of Hope for CSR?",
-    answer:
-      "We collaborate with corporate partners on custom CSR initiatives aligned with Schedule VII – including rural school STEM transformations, free healthcare drives, and employee volunteering days.",
-    display_order: 4,
-  },
-];
+import { SITE_FAQS } from '@/lib/campaign';
 
 export default async function FaqSection() {
-  /* Fetch FAQs from backend; fall back to static data if unavailable */
-  let faqs: FAQ[] = FALLBACK;
+  /* FAQs from the dashboard win; the site text is used while it has none */
+  let faqs: FAQ[] = SITE_FAQS;
   try {
     const data = await apiFetch<FAQ[]>("/content/faqs/", {}, 300);
     if (Array.isArray(data) && data.length > 0) {
@@ -55,7 +28,7 @@ export default async function FaqSection() {
             <div className="relative rounded-3xl overflow-hidden shadow-xl sm:shadow-2xl border-4 border-white aspect-[16/10] sm:aspect-[4/5] max-w-sm mx-auto lg:max-w-none">
               <Image
                 src={SITE_IMAGES.childrenSmiling}
-                alt="Bridge of Hope children and community supported by volunteers"
+                alt=""
                 fill
                 className="object-cover"
               />
@@ -65,7 +38,7 @@ export default async function FaqSection() {
                   Have Any Questions?
                 </p>
                 <p className="text-xs sm:text-sm font-bold">
-                  We are here to help you understand how your impact works.
+                  Message us on WhatsApp at +91 98849 35959.
                 </p>
               </div>
             </div>
@@ -76,7 +49,7 @@ export default async function FaqSection() {
             <SectionLabel>Common Inquiries</SectionLabel>
             <SectionHeading
               title="Frequently Asked Questions"
-              subtitle="Everything you need to know about our work, compliance, and how your contribution transforms lives."
+              subtitle="How we use your gift, and how you can check."
               align="left"
             />
             <FaqAccordion faqs={faqs} />

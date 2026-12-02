@@ -3,7 +3,7 @@
  *
  * NEXT_PUBLIC_PAYMENT_MODE:
  *   - "bank"     → temporary launch flow: the donor sees our UPI QR / payment apps
- *                  and bank details; an admin confirms it and the 80G receipt is emailed.
+ *                  and bank details; an admin confirms it and the receipt is emailed.
  *   - "razorpay" → Razorpay Checkout (switch back once the account is live).
  *
  * The backend needs BANK_TRANSFER_ENABLED=True for the "bank" mode.

@@ -10,12 +10,14 @@ import {
 } from "react-icons/fi";
 import { FaWhatsapp, FaXTwitter } from "react-icons/fa6";
 import { apiFetch } from "@/lib/api";
-import { fetchProgramList, programHref } from "@/lib/programs";
+import { INITIATIVES_HREF, INITIATIVE_LINKS } from "@/lib/initiatives";
+import { TRUST } from "@/lib/campaign";
 import type { SiteInfo } from "@/types/api";
 
 const quickLinks = [
   { label: "About Us", href: "/about" },
-  { label: "Our Programs", href: "/programs" },
+  { label: "Our Initiatives", href: INITIATIVES_HREF },
+  { label: "Updates", href: "/updates" },
   { label: "Contact Us", href: "/contact" },
   { label: "Donate Now", href: "/donate" },
 ];
@@ -34,15 +36,13 @@ const DEFAULT_SITE_INFO: SiteInfo = {
   email: "info@bhfoundations.com",
   phone: "+91 98849 35959",
   address: "No 58/113, 1st Floor, East Madha Church Street, Royapuram, Chennai – 600013, Tamil Nadu, India",
-  pan: "AABTB1234F",
-  registration_80g: "CIT(E)/CHN/80G/2020-21/1234",
-  registration_12a: "CIT(E)/CHN/12A/2020-21/5678",
-  darpan_id: "TN/2016/0123456",
+  pan: "",
+  registration_80g: "",
+  registration_12a: "",
+  darpan_id: "",
 };
 
 export default async function Footer() {
-  // Programs come from the dashboard, so new, renamed or hidden ones show up here too.
-  const programs = (await fetchProgramList()).map((p) => ({ label: p.name, href: programHref(p.slug) }));
   let siteInfo = DEFAULT_SITE_INFO;
   try {
     const data = await apiFetch<SiteInfo>('/content/site-info/', {}, 300);
@@ -69,7 +69,7 @@ export default async function Footer() {
       <div className="absolute inset-0 z-0">
         <Image
           src="/assets/close-up-people-volunteer-teamwork-join-hands-togetherstack-handsunity-teamwork-volunteering-conceptual.jpg"
-          alt="Bridge of Hope community volunteers teamwork"
+          alt=""
           fill
           className="object-cover object-center opacity-40 mix-blend-luminosity"
         />
@@ -98,8 +98,9 @@ export default async function Footer() {
               </div>
             </Link>
             <p className="text-white/80 text-sm leading-relaxed mb-6">
-              Building Hope • Changing Lives. Dedicated to uplifting vulnerable
-              communities through education, care, and compassion since 2016.
+              Building hope for children, elders and families.
+              {TRUST.regNo && <> Registered trust · Reg. No. {TRUST.regNo}</>}
+              {TRUST.pan && <> · PAN {TRUST.pan}</>}
             </p>
             {/* Socials with crisp white pill buttons */}
             <div className="flex items-center gap-3">
@@ -137,14 +138,14 @@ export default async function Footer() {
             </ul>
           </div>
 
-          {/* Programs */}
+          {/* Initiatives */}
           <div>
             <h3 className="text-sm font-bold tracking-widest uppercase text-white mb-5 flex items-center gap-2">
               <span className="w-1.5 h-3 rounded-full bg-white/90" />
-              Programs
+              Initiatives
             </h3>
             <ul className="space-y-3">
-              {programs.map((link) => (
+              {INITIATIVE_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -200,7 +201,10 @@ export default async function Footer() {
                   <span className="w-7 h-7 rounded-lg bg-white text-brand-black flex items-center justify-center flex-shrink-0 shadow-sm">
                     <FiPhone className="w-3.5 h-3.5 text-brand-red" aria-hidden="true" />
                   </span>
-                  <span>{siteInfo.phone}</span>
+                  <span>
+                    {siteInfo.phone}
+                    {TRUST.phoneHours && <span className="block text-xs text-white/75">{TRUST.phoneHours}</span>}
+                  </span>
                 </a>
               </li>
               <li className="flex items-start gap-3 text-sm text-white/85 p-2.5 rounded-xl bg-white/10 border border-white/15 shadow-sm">
@@ -218,7 +222,7 @@ export default async function Footer() {
       <div className="border-t border-white/20 bg-white/5 backdrop-blur-sm">
         <div className="container-site py-5 flex items-center justify-center text-center">
           <p className="text-xs text-white/75">
-            &copy; {new Date().getFullYear()} {siteInfo.name}. All rights reserved.
+            &copy; {new Date().getFullYear()} {siteInfo.name}. All rights reserved. Some photos on this site are for illustration.
           </p>
         </div>
       </div>

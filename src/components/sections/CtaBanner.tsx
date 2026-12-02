@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowUpRight } from "react-icons/fi";
+import { DeadlineNote } from '@/components/CampaignDeadline';
 import { SITE_IMAGES } from '@/lib/images';
 
 function HandsHeartIcon({ className = "w-14 h-14" }: { className?: string }) {
@@ -66,7 +67,7 @@ export default function CtaBanner() {
           <div className="absolute inset-0 z-0">
             <Image
               src={SITE_IMAGES.childrenSmiling}
-              alt="Children in community"
+              alt=""
               fill
               className="object-cover object-center opacity-85 group-hover/left:scale-105 transition-transform duration-700 ease-out"
             />
@@ -104,12 +105,8 @@ export default function CtaBanner() {
               <HandsHeartIcon className="w-12 h-12 sm:w-15 sm:h-15 drop-shadow-md text-white" />
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] sm:text-xs font-bold text-white border border-white/30 mb-2.5 sm:mb-3 shadow-sm">
-              We Give A Child The Gift Of Education
-            </span>
-
             <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mb-4 sm:mb-6 leading-tight tracking-tight drop-shadow-sm">
-              Become A Volunteer?
+              Want to help in person? Join our first handover day.
             </h3>
 
             <Link
@@ -122,29 +119,29 @@ export default function CtaBanner() {
           </div>
         </div>
 
-        {/* ── 2. CENTER PANEL: Running Child Image Only ── */}
+        {/* ── 2. CENTER PANEL: image only ── */}
         <div className="relative min-h-[170px] sm:min-h-[300px] lg:min-h-0 flex items-center justify-center overflow-hidden bg-neutral-900 group/center">
           {/* Background Image */}
           <Image
             src={SITE_IMAGES.primaryClass}
-            alt="Joyful child running"
+            alt=""
             fill
             className="object-cover grayscale brightness-95 contrast-110 group-hover/center:scale-105 transition-transform duration-700 ease-out"
           />
           <div className="absolute inset-0 bg-brand-black/15 group-hover/center:bg-transparent transition-colors duration-500" />
         </div>
 
-        {/* ── 3. RIGHT PANEL: Make Donation To Us ── */}
+        {/* ── 3. RIGHT PANEL: Donate ── */}
         <div className="relative flex flex-col items-center justify-center text-center p-6 sm:p-12 lg:p-14 overflow-hidden bg-brand-red group/right min-h-[290px] sm:min-h-[380px] lg:min-h-0">
           {/* Background Image with Rich Brand-Red Gradient Tint */}
           <div className="absolute inset-0 z-0">
             <Image
               src={SITE_IMAGES.educationClassroom}
-              alt="Children in school"
+              alt=""
               fill
-              className="object-cover grayscale brightness-40 contrast-125 group-hover/right:scale-105 transition-transform duration-700 ease-out"
+              className="object-cover grayscale group-hover/right:scale-105 transition-transform duration-700 ease-out"
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-brand-red/95 via-brand-red-dark/90 to-[#662800]/95 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-brand-orange/90" />
           </div>
 
           {/* Left torn brush edge separator */}
@@ -175,13 +172,10 @@ export default function CtaBanner() {
               <HandsHeartIcon className="w-13 h-13 sm:w-15 sm:h-15 drop-shadow-md text-white" />
             </div>
 
-            <p className="text-xs sm:text-[13px] font-medium text-white/90 mb-2 tracking-wide">
-              We Give Child A Gift Of An Education
-            </p>
-
             <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mb-6 leading-tight tracking-tight">
-              Make Donation To Us?
+              Give a blind child the power to learn.
             </h3>
+            <DeadlineNote dark className="-mt-2 mb-5" />
 
             <Link
               href="/donate"

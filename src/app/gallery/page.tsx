@@ -23,7 +23,7 @@ export default async function GalleryPage() {
       {/* ── PAGE HEADER ─────────────────────────────────────────────────── */}
       <PageHeader
         title="Our Gallery"
-        subtitle="Glimpses of love, care, and hope from our programs and events."
+        subtitle="Photos from our work."
         breadcrumb="Gallery"
       />
 

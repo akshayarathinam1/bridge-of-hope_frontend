@@ -14,16 +14,14 @@
   --color-brand-navy-light:   #eeeffe;
 
   --color-brand-orange:       #FF6100;
-  --color-brand-orange-dark:  #d95300;
-  --color-brand-orange-deeper:#b34400;
+  --color-brand-orange-dark:  #f25c00;
   --color-brand-orange-light: #fff1e6;
 
   --color-brand-white:        #ffffff;
 
   /* Aliased theme tokens for comprehensive component integration */
   --color-brand-red:          #FF6100;
-  --color-brand-red-dark:     #d95300;
-  --color-brand-red-deeper:   #b34400;
+  --color-brand-red-dark:     #f25c00;
   --color-brand-red-light:    #fff1e6;
   --color-brand-black:        #222A59;
   --color-brand-black-soft:   #2e3870;
@@ -117,7 +115,7 @@ body {
   select option:hover,
   select option:focus-visible {
     background: var(--color-brand-orange-light, #fff1e6);
-    color: var(--color-brand-orange-dark, #d95300);
+    color: var(--color-brand-navy, #222a59);
     outline: none;
   }
   select option:checked {
@@ -134,6 +132,9 @@ body {
  * Kept outside @layer so they win over Tailwind's object-* utilities. CMS-uploaded photos are not affected.
  */
 img[src*="hero-children."]       { object-position: 50% 45%; }
+img[src*="hero-braille."]        { object-position: 54% 55%; }
+img[src*="dress-handover."]      { object-position: 60% 50%; }
+img[src*="hero-students."]       { object-position: 60% 50%; }
 img[src*="teacher-children-smiling."] { object-position: 50% 40%; }
 img[src*="teacher-classroom."]   { object-position: 50% 35%; }
 img[src*="medical-camp."]        { object-position: 55% 25%; }

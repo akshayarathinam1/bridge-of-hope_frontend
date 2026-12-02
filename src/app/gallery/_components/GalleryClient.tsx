@@ -139,11 +139,11 @@ export default function GalleryClient({ initialImages, categories }: Props) {
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
             <SectionLabel className="justify-center">Our Gallery</SectionLabel>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-black tracking-tight mt-2 mb-4">
-              Moments That{' '}
-              <span className="text-brand-orange">Inspire</span>
+              Photos From{' '}
+              <span className="text-brand-orange">Our Work</span>
             </h2>
             <p className="text-gray-500 text-sm sm:text-base leading-relaxed">
-              Real stories, real people, real impact. Browse through glimpses of our journey in the field.
+              What we buy, who we visit and each handover.
             </p>
           </div>
 
@@ -238,7 +238,7 @@ export default function GalleryClient({ initialImages, categories }: Props) {
           {/* Empty state */}
           {!loading && images.length === 0 && (
             <div className="text-center py-20 text-gray-400 text-sm font-medium">
-              No photos found for this category.
+              No photos here yet.
             </div>
           )}
         </div>

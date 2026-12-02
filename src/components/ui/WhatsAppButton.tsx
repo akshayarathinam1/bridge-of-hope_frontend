@@ -15,7 +15,7 @@ export default function WhatsAppButton() {
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${defaultMessage}`;
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end pointer-events-none">
+    <div className="fixed bottom-20 right-6 z-40 flex flex-col items-end pointer-events-none">
       {/* Tooltip speech bubble on desktop */}
       <AnimatePresence>
         {showTooltip && (

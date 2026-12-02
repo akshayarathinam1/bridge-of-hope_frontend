@@ -122,7 +122,7 @@ export default function ThankYouContent() {
         className="max-w-lg mx-auto"
       >
         <div className="text-center">
-          <div className="w-20 h-20 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center mx-auto mb-6">
+          <div className="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange/30 flex items-center justify-center mx-auto mb-6">
             <FiClock className="w-10 h-10 text-amber-500" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-brand-black tracking-tight mb-2">
@@ -134,7 +134,7 @@ export default function ThankYouContent() {
         </div>
 
         <div className="bg-gray-50 border border-gray-200 rounded-3xl p-6 text-center text-sm text-gray-600 leading-relaxed mb-6">
-          Once your UPI / bank payment reaches our account, we&apos;ll match it using your reference code and email your 80G receipt
+          Once your UPI / bank payment reaches our account, we&apos;ll match it using your reference code and email your receipt
           {receiptEmail ? <> to <span className="font-bold text-brand-black">{receiptEmail}</span></> : ''}, usually within
           1–2 working days.
           {status.bank_reference_submitted && (
@@ -222,6 +222,7 @@ export default function ThankYouContent() {
       </h1>
       <p className="text-brand-orange font-semibold text-sm mb-8">
         Your donation has been received.
+        {/blind/i.test(status.campaign) && ' We will send you photos and the bill after the handover.'}
       </p>
 
       {/* Donation summary card */}
@@ -250,12 +251,12 @@ export default function ThankYouContent() {
       {receiptReady ? (
         <div className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-green-50 border border-green-200 text-green-700 text-sm font-semibold mb-5">
           <FiCheckCircle className="w-4 h-4" />
-          {receiptEmail ? <>Your 80G receipt has been emailed to <span className="font-bold">{receiptEmail}</span></> : 'Your 80G receipt has been emailed to you.'}
+          {receiptEmail ? <>Your receipt has been emailed to <span className="font-bold">{receiptEmail}</span></> : 'Your receipt has been emailed to you.'}
         </div>
       ) : receiptPending ? (
-        <div className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-sm font-semibold mb-5">
+        <div className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-brand-orange-light border border-brand-orange/30 text-brand-navy text-sm font-semibold mb-5">
           <FiClock className="w-4 h-4 animate-pulse" />
-          {receiptEmail ? <>Your 80G receipt is on its way to <span className="font-bold">{receiptEmail}</span>…</> : 'Your 80G receipt is on its way to your email…'}
+          {receiptEmail ? <>Your receipt is on its way to <span className="font-bold">{receiptEmail}</span>…</> : 'Your receipt is on its way to your email…'}
         </div>
       ) : null}
 
@@ -266,7 +267,7 @@ export default function ThankYouContent() {
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-red text-white text-sm font-bold hover:bg-brand-red-dark transition-colors shadow-md"
         >
           <FiHeart className="w-4 h-4" />
-          Explore Our Programs
+          See Our Initiatives
         </Link>
         <Link
           href="/get-involved"

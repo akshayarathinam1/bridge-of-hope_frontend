@@ -39,11 +39,12 @@ const nextConfig: NextConfig = {
   },
   // Program pages now live at their dashboard address; keep the old links working.
   async redirects() {
-    return Object.entries(LEGACY_PROGRAM_SLUGS).map(([from, to]) => ({
+    const programs = Object.entries(LEGACY_PROGRAM_SLUGS).map(([from, to]) => ({
       source: `/programs/${from}`,
       destination: `/programs/${to}`,
       permanent: true,
     }));
+    return [...programs, { source: "/about/initiatives", destination: "/programs/blind-children", permanent: false }];
   },
   images: {
     // Next.js 16 won't fetch images from private addresses such as localhost:8000 (SSRF guard).

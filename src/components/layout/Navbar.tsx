@@ -8,48 +8,31 @@ import { clsx } from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { HiOutlineMenuAlt3, HiOutlineX } from "react-icons/hi";
 import {
-  FiArrowUpRight,
   FiChevronDown,
   FiHeart,
   FiArrowRight,
   FiPhoneCall,
 } from "react-icons/fi";
-import ProgramIcon from "@/components/ui/ProgramIcon";
-import { FALLBACK_PROGRAM_LINKS, programHref } from "@/lib/programs";
-import type { ProgramListItem } from "@/types/api";
+import { INITIATIVES_HREF, INITIATIVE_LINKS } from "@/lib/initiatives";
 
-/** Menu text for the original programs; others use their tagline from the dashboard. */
-const NAV_DETAILS: Record<string, { icon: string; desc: string }> = {
-  education: { icon: "FiBookOpen", desc: "School supplies, study hubs & scholarships" },
-  "child-orphan-care": { icon: "FiHome", desc: "Safe shelters, daily nutrition & protection" },
-  "elderly-care": { icon: "FiHeart", desc: "Restoring comfort, medical aid & dignity" },
-  "medical-support": { icon: "FiActivity", desc: "Mobile health clinics & emergency surgery grants" },
-  "social-services": { icon: "FiUsers", desc: "Disaster relief, clean water & empowerment" },
-};
-
-const PROGRAM_ACCENT = "text-brand-orange bg-orange-50 group-hover:bg-brand-orange group-hover:text-white";
+const ICON_ACCENT = "text-brand-orange bg-orange-50 group-hover:bg-brand-orange group-hover:text-white";
 
 const navLinks = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
   { label: 'Gallery', href: '/gallery' },
+  { label: 'Our Initiatives', href: INITIATIVES_HREF }, // dropdown
+  { label: 'Contact', href: '/contact' },
 ];
 
-/** `programList` is the dashboard's visible programs, loaded by the root layout. */
-export default function Navbar({ programList = FALLBACK_PROGRAM_LINKS }: { programList?: ProgramListItem[] }) {
-  const programs = programList.map((p) => ({
-    label: p.name,
-    href: programHref(p.slug),
-    icon: NAV_DETAILS[p.slug]?.icon ?? p.icon,
-    desc: NAV_DETAILS[p.slug]?.desc ?? p.tagline ?? "",
-    accent: PROGRAM_ACCENT,
-  }));
+export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [programsOpen, setProgramsOpen] = useState(false);
-  const [mobileProgramsOpen, setMobileProgramsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLLIElement>(null);
   const pathname = usePathname();
+  const menuActive = pathname.startsWith(INITIATIVES_HREF);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 25);
@@ -61,7 +44,7 @@ export default function Navbar({ programList = FALLBACK_PROGRAM_LINKS }: { progr
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setProgramsOpen(false);
+        setMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -71,7 +54,7 @@ export default function Navbar({ programList = FALLBACK_PROGRAM_LINKS }: { progr
   // Close mobile menu on route change
   useEffect(() => {
     setOpen(false);
-    setProgramsOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
 
   return (
@@ -110,6 +93,82 @@ export default function Navbar({ programList = FALLBACK_PROGRAM_LINKS }: { progr
             {/* Desktop Nav — center */}
             <div className="hidden lg:flex items-center gap-0.5 h-full">
               {navLinks.map((link) => {
+                if (link.href === INITIATIVES_HREF) {
+                  return (
+                    <li
+                      key={link.href}
+                      ref={dropdownRef}
+                      className="relative list-none h-full flex items-center"
+                      onMouseEnter={() => setMenuOpen(true)}
+                      onMouseLeave={() => setMenuOpen(false)}
+                      onFocus={() => setMenuOpen(true)}
+                      onBlur={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget)) setMenuOpen(false);
+                      }}
+                    >
+                      <Link
+                        href={INITIATIVES_HREF}
+                        onClick={() => setMenuOpen(false)}
+                        aria-expanded={menuOpen}
+                        className={clsx(
+                          "relative flex items-center gap-1 px-4 h-full text-[13.5px] font-semibold tracking-wide transition-colors duration-200 group",
+                          menuActive || menuOpen ? "text-brand-orange" : "text-gray-500 hover:text-gray-900"
+                        )}
+                      >
+                        {link.label}
+                        <FiChevronDown className={clsx("w-3.5 h-3.5 transition-transform duration-200 mt-px flex-shrink-0", menuOpen && "rotate-180")} aria-hidden="true" />
+                        <span className={clsx(
+                          "absolute bottom-0 inset-x-4 h-[2px] rounded-full bg-brand-orange transition-all duration-300 origin-center",
+                          menuActive || menuOpen ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"
+                        )} />
+                      </Link>
+
+                      <AnimatePresence>
+                        {menuOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 6 }}
+                            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                            className="absolute top-full left-0 pt-2.5 w-[350px] z-50"
+                          >
+                            <div className="bg-white border border-gray-100 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.18)] rounded-2xl p-3">
+                              <div className="flex items-center justify-between px-3 pt-1 pb-2">
+                                <span className="text-[11px] font-bold tracking-widest uppercase text-gray-500">Our Initiatives</span>
+                                <Link href={INITIATIVES_HREF} onClick={() => setMenuOpen(false)} className="flex items-center gap-1 text-xs font-bold text-brand-orange-dark hover:underline">
+                                  View all <FiArrowRight className="w-3 h-3" aria-hidden="true" />
+                                </Link>
+                              </div>
+                              <div className="pt-1 border-t border-gray-100">
+                                {INITIATIVE_LINKS.map((item) => (
+                                  <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMenuOpen(false)}
+                                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl group hover:bg-brand-orange-light transition-colors"
+                                  >
+                                    <span className={clsx("w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors", ICON_ACCENT)}>
+                                      <item.icon className="w-3.5 h-3.5" aria-hidden="true" />
+                                    </span>
+                                    <span className="min-w-0">
+                                      <span className="block text-[13px] font-semibold text-gray-800">{item.label}</span>
+                                      <span className="block text-xs text-gray-500 truncate">{item.desc}</span>
+                                    </span>
+                                  </Link>
+                                ))}
+                              </div>
+                              <div className="mt-1 pt-2 px-3 pb-1 border-t border-gray-100 flex justify-end">
+                                <Link href="/donate" onClick={() => setMenuOpen(false)} className="flex items-center gap-1 text-xs font-bold text-brand-orange-dark hover:underline">
+                                  Donate <FiArrowRight className="w-3 h-3" aria-hidden="true" />
+                                </Link>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </li>
+                  );
+                }
                 const isActive = pathname === link.href;
                 return (
                   <Link
@@ -129,102 +188,6 @@ export default function Navbar({ programList = FALLBACK_PROGRAM_LINKS }: { progr
                 );
               })}
 
-              {/* Programs Dropdown */}
-              <li
-                ref={dropdownRef}
-                className="relative list-none h-full flex items-center"
-                onMouseEnter={() => setProgramsOpen(true)}
-                onMouseLeave={() => setProgramsOpen(false)}
-              >
-                <Link
-                  id="programs-dropdown-trigger"
-                  href="/programs"
-                  onClick={() => setProgramsOpen(false)}
-                  className={clsx(
-                    "relative flex items-center gap-1 px-4 h-full text-[13.5px] font-semibold tracking-wide transition-colors duration-200 group",
-                    pathname.startsWith("/programs") || programsOpen
-                      ? "text-brand-orange"
-                      : "text-gray-500 hover:text-gray-900"
-                  )}
-                >
-                  Programs
-                  <FiChevronDown className={clsx("w-3.5 h-3.5 transition-transform duration-250 mt-px flex-shrink-0", programsOpen && "rotate-180")} />
-                  <span className={clsx(
-                    "absolute bottom-0 inset-x-4 h-[2px] rounded-full bg-brand-orange transition-all duration-300 origin-center",
-                    pathname.startsWith("/programs") || programsOpen ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"
-                  )} />
-                </Link>
-
-                <AnimatePresence>
-                  {programsOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                      transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute top-[calc(100%+10px)] left-0 w-[370px] bg-white/95 backdrop-blur-xl border border-gray-100/80 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.18)] rounded-2xl p-4 z-50"
-                    >
-                      <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-gray-100">
-                        <p className="text-[10px] font-black uppercase tracking-[0.14em] text-gray-400">Our Programs</p>
-                        <Link href="/programs" onClick={() => setProgramsOpen(false)} className="flex items-center gap-1 text-[11px] font-semibold text-brand-orange hover:underline underline-offset-2">
-                          View all <FiArrowRight className="w-3 h-3" />
-                        </Link>
-                      </div>
-
-                      <div className="space-y-px">
-                        {programs.map((prog) => {
-                          const isCurrent = pathname === prog.href;
-                          return (
-                            <Link
-                              key={prog.href}
-                              href={prog.href}
-                              onClick={() => setProgramsOpen(false)}
-                              className={clsx(
-                                "flex items-center gap-3 px-3 py-2.5 rounded-xl group/item transition-colors duration-150",
-                                isCurrent ? "bg-orange-50" : "hover:bg-brand-orange-light"
-                              )}
-                            >
-                              <div className={clsx("w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-transform duration-150 group-hover/item:scale-110", prog.accent)}>
-                                <ProgramIcon icon={prog.icon} className="w-3.5 h-3.5" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-[13px] font-semibold text-gray-800 group-hover/item:text-brand-orange transition-colors">{prog.label}</p>
-                                <p className="text-[11px] text-gray-400 truncate mt-px">{prog.desc}</p>
-                              </div>
-                              <FiArrowUpRight className="w-3.5 h-3.5 text-gray-300 group-hover/item:text-brand-orange flex-shrink-0 transition-colors" />
-                            </Link>
-                          );
-                        })}
-                      </div>
-
-                      <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between">
-                        <span className="text-[11px] text-gray-400">80G Tax Deductible · Est. 2016</span>
-                        <Link
-                          href="/donate"
-                          onClick={() => setProgramsOpen(false)}
-                          className="text-[11px] font-semibold text-brand-orange hover:underline underline-offset-2"
-                        >
-                          Donate →
-                        </Link>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </li>
-
-              <Link
-                href="/contact"
-                className={clsx(
-                  "relative px-4 h-full flex items-center text-[13.5px] font-semibold tracking-wide transition-colors duration-200 group",
-                  pathname === "/contact" ? "text-brand-orange" : "text-gray-500 hover:text-gray-900"
-                )}
-              >
-                Contact
-                <span className={clsx(
-                  "absolute bottom-0 inset-x-4 h-[2px] rounded-full bg-brand-orange transition-all duration-300 origin-center",
-                  pathname === "/contact" ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"
-                )} />
-              </Link>
             </div>
 
             {/* Right — CTA + Hamburger */}
@@ -310,7 +273,7 @@ export default function Navbar({ programList = FALLBACK_PROGRAM_LINKS }: { progr
                       : "text-gray-700 hover:bg-gray-50"
                   )}
                 >
-                  <span>About Us</span>
+                  <span>About</span>
                   <FiArrowRight className="w-4 h-4 text-gray-400" />
                 </Link>
 
@@ -328,74 +291,55 @@ export default function Navbar({ programList = FALLBACK_PROGRAM_LINKS }: { progr
                   <FiArrowRight className="w-4 h-4 text-gray-400" />
                 </Link>
 
-                {/* All Programs Accordion */}
+                {/* Our Initiatives */}
                 <div>
                   <button
-                    onClick={() => setMobileProgramsOpen((v) => !v)}
+                    type="button"
+                    onClick={() => setMobileMenuOpen((v) => !v)}
+                    aria-expanded={mobileMenuOpen}
                     className={clsx(
                       "w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-bold transition-colors",
-                      mobileProgramsOpen
-                        ? "bg-brand-navy text-white"
-                        : "text-gray-700 hover:bg-gray-50"
+                      mobileMenuOpen ? "bg-brand-navy text-white" : "text-gray-700 hover:bg-gray-50"
                     )}
                   >
-                    <span>All Programs</span>
+                    <span>Our Initiatives</span>
                     <FiChevronDown
                       className={clsx(
                         "w-4 h-4 transition-transform duration-200",
-                        mobileProgramsOpen ? "rotate-180 text-white" : "text-gray-400"
+                        mobileMenuOpen ? "rotate-180 text-white" : "text-gray-400"
                       )}
+                      aria-hidden="true"
                     />
                   </button>
 
-                  <div
-                    className={clsx(
-                      "overflow-hidden transition-all duration-300",
-                      mobileProgramsOpen ? "max-h-[600px] mt-1 opacity-100" : "max-h-0 opacity-0"
-                    )}
-                  >
+                  {mobileMenuOpen && (
                     <div className="space-y-0.5 pl-2 pt-1">
-                      {programs.map((prog) => {
-                        const isCurrent = pathname === prog.href;
-                        return (
-                          <Link
-                            key={prog.href}
-                            href={prog.href}
-                            onClick={() => setOpen(false)}
-                            className={clsx(
-                              "flex items-center gap-3 p-2.5 rounded-2xl transition-colors group",
-                              isCurrent ? "bg-orange-50" : "hover:bg-brand-orange-light"
-                            )}
-                          >
-                            <div
-                              className={clsx(
-                                "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105",
-                                prog.accent
-                              )}
-                            >
-                              <ProgramIcon icon={prog.icon} className="w-4 h-4" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-bold text-brand-black group-hover:text-brand-orange transition-colors">
-                                {prog.label}
-                              </p>
-                              <p className="text-[11px] text-gray-500 truncate">{prog.desc}</p>
-                            </div>
-                            <FiArrowRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-brand-orange flex-shrink-0 transition-colors" />
-                          </Link>
-                        );
-                      })}
-
                       <Link
-                        href="/programs"
+                        href={INITIATIVES_HREF}
                         onClick={() => setOpen(false)}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-orange-50 text-brand-orange text-xs font-bold hover:bg-orange-100 transition-colors mt-1"
+                        className="flex items-center justify-between p-2.5 rounded-xl text-sm font-bold text-brand-black hover:bg-brand-orange-light"
                       >
-                        <span>View All Programs Overview</span>
-                        <FiArrowUpRight className="w-3.5 h-3.5" />
+                        View all initiatives
+                        <FiArrowRight className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />
                       </Link>
+                      {INITIATIVE_LINKS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          className="flex items-center gap-3 p-2.5 rounded-xl group hover:bg-brand-orange-light transition-colors"
+                        >
+                          <span className={clsx("w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0", ICON_ACCENT)}>
+                            <item.icon className="w-4 h-4" aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-bold text-brand-black">{item.label}</span>
+                            <span className="block text-xs text-gray-500 truncate">{item.desc}</span>
+                          </span>
+                        </Link>
+                      ))}
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 <Link
@@ -421,13 +365,13 @@ export default function Navbar({ programList = FALLBACK_PROGRAM_LINKS }: { progr
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-gradient-to-r from-brand-red to-brand-orange text-white font-bold text-sm shadow-[0_4px_16px_rgba(217,38,38,0.28)] hover:shadow-lg transition-all"
                 >
                   <FiHeart className="w-4 h-4 fill-white/20" />
-                  <span>Donate & Support A Life</span>
+                  <span>Give a Starter Pack</span>
                 </Link>
 
                 <div className="flex items-center justify-between px-2 pt-1 text-[11px] text-gray-500 font-medium">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-brand-orange animate-pulse" />
-                    Direct verified relief
+                    Every rupee shown
                   </span>
                   <Link
                     href="/contact"

@@ -4,7 +4,9 @@ import Script from "next/script";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { fetchProgramList } from "@/lib/programs";
+import { CampaignDeadlineProvider, DeadlineBar } from "@/components/CampaignDeadline";
+import { BLIND_CAMPAIGN_SLUG } from "@/lib/campaign";
+import { fetchFundraiserStatus } from "@/lib/fundraisers";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import LiveContentRefresh from "@/components/LiveContentRefresh";
 import { isBankTransferMode } from "@/lib/payments";
@@ -17,7 +19,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Bridge of Hope | Building Hope • Changing Lives",
   description:
-    "Bridge of Hope empowers vulnerable communities through education, old age care, orphanage support, medical assistance, and social service.",
+    "Give a blind child the power to learn: Braille kits, white canes and eye check-ups. See where every rupee goes.",
 };
 
 export default async function RootLayout({
@@ -25,6 +27,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const campaign = await fetchFundraiserStatus(BLIND_CAMPAIGN_SLUG);
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -62,11 +65,14 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${inter.className} min-h-screen flex flex-col bg-white text-brand-black antialiased selection:bg-brand-red selection:text-white`}
       >
-        <Navbar programList={await fetchProgramList()} />
+        <CampaignDeadlineProvider value={campaign?.deadline ?? null}>
+        <Navbar />
         <div className="flex-1 flex flex-col" suppressHydrationWarning>
           {children}
         </div>
         <Footer />
+        <DeadlineBar />
+        </CampaignDeadlineProvider>
         <WhatsAppButton />
         <LiveContentRefresh />
 
