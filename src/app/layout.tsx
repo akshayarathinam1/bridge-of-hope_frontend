@@ -10,14 +10,18 @@ import { fetchFundraiserStatus } from "@/lib/fundraisers";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import LiveContentRefresh from "@/components/LiveContentRefresh";
 import { isBankTransferMode } from "@/lib/payments";
+import JsonLd from "@/components/JsonLd";
+import { ORGANIZATION_JSON_LD, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
 });
 
+/* Each page sets its own title, description and canonical with pageMetadata() in src/lib/seo.ts. */
 export const metadata: Metadata = {
-  title: "Bridge of Hope | Building Hope • Changing Lives",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
   description:
     "Give a blind child the power to learn: Braille kits, white canes and eye check-ups. See where every rupee goes.",
 };
@@ -65,6 +69,7 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${inter.className} min-h-screen flex flex-col bg-white text-brand-black antialiased selection:bg-brand-red selection:text-white`}
       >
+        <JsonLd data={ORGANIZATION_JSON_LD} />
         <CampaignDeadlineProvider value={campaign?.deadline ?? null}>
         <Navbar />
         <div className="flex-1 flex flex-col" suppressHydrationWarning>

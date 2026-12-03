@@ -14,6 +14,7 @@ Supplied by the foundation.
 | elder-companion.jpg | Elder care section, photo mosaic, elder-care event |
 | girl-classroom.jpg | Primary-school / classroom sections |
 | teacher-children-smiling.jpg | Page headers, child welfare, FAQ and other "children" sections |
+| og-image.jpg | Preview when a link is shared (teacher-children-smiling.jpg with the logo) |
 
 ## Unsplash placeholders
 
@@ -49,6 +50,18 @@ From [Pexels](https://www.pexels.com), used under the [Pexels License](https://w
 | hero-braille.jpg | https://www.pexels.com/photo/person-sitting-on-sofa-while-holding-a-braille-6609518/ (Tima Miroshnichenko) |
 | fundraiser-cane.jpg | https://www.pexels.com/photo/8327650/ |
 | fundraiser-eye-test.jpg | https://www.pexels.com/photo/5715882/ |
+
+## Payment logos
+
+From Wikimedia Commons, where they are marked public domain but **trademarked**. They belong to NPCI, Google,
+PhonePe and Paytm; use them only to show which payment options are accepted, and don't alter them.
+
+| File | Source |
+|---|---|
+| payments/upi.svg | https://commons.wikimedia.org/wiki/File:UPI-Logo-vector.svg |
+| payments/google-pay.svg | https://commons.wikimedia.org/wiki/File:Google_Pay_Logo.svg |
+| payments/phonepe.svg | https://commons.wikimedia.org/wiki/File:PhonePe_Logo.svg |
+| payments/paytm.svg | https://commons.wikimedia.org/wiki/File:Paytm_Logo_(standalone).svg |
 
 ## Source to be confirmed
 

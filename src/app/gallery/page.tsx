@@ -3,6 +3,13 @@ import CtaBanner from '@/components/sections/CtaBanner';
 import { apiFetch } from '@/lib/api';
 import type { Paginated, GalleryImage, GalleryCategory } from '@/types/api';
 import GalleryClient from './_components/GalleryClient';
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata = pageMetadata({
+  title: 'Photo Gallery',
+  description: 'Photos from the work of Bridge of Hope Foundation, Chennai.',
+  path: '/gallery',
+});
 
 export default async function GalleryPage() {
   /* Fetch categories and initial image batch in parallel */

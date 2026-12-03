@@ -8,6 +8,15 @@ import UpcomingEvents from "@/components/sections/UpcomingEvents";
 import FaqSection from "@/components/sections/FaqSection";
 import CtaBanner from "@/components/sections/CtaBanner";
 import { fetchHero } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Bridge of Hope Foundation, Chennai | Help Blind Children",
+  description:
+    "Give a blind child the power to learn: Braille kits, white canes and eye check-ups. Chennai-based Bridge of Hope Foundation shows where every rupee goes.",
+  path: "/",
+  absoluteTitle: true,
+});
 
 /* Banner text comes from the dashboard's Site text page, fundraiser totals from its campaigns. */
 export const revalidate = 60;

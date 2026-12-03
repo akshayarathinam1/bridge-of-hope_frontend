@@ -8,14 +8,15 @@ import {
   PAYMENT_LINK,
   PAYMENT_QR_IMAGE,
   getQrRedirectTarget,
+  type UpiAppOption,
   upiAppLinks,
 } from '@/lib/payments';
 
-const APP_STYLES: Record<string, { badge: string; short: string }> = {
-  gpay: { badge: 'bg-blue-50 text-blue-700 border-blue-200', short: 'G' },
-  phonepe: { badge: 'bg-purple-50 text-purple-700 border-purple-200', short: 'Pe' },
-  paytm: { badge: 'bg-sky-50 text-sky-700 border-sky-200', short: 'Pt' },
-  upi: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', short: 'UPI' },
+/** Brand logos of the supported UPI apps (sources in public/assets/CREDITS.md). Width/height keep each file's own shape. */
+const APP_LOGOS: Record<UpiAppOption['id'], { src: string; width: number; height: number; className: string }> = {
+  gpay: { src: '/assets/payments/google-pay.svg', width: 64, height: 24, className: 'h-[22px]' },
+  phonepe: { src: '/assets/payments/phonepe.svg', width: 230, height: 70, className: 'h-[22px]' },
+  paytm: { src: '/assets/payments/paytm.svg', width: 168, height: 53, className: 'h-[18px]' },
 };
 
 /**
@@ -101,11 +102,14 @@ export default function UpiQrCard({
             {BANK_DETAILS.accountName || 'Bridge of Hope Foundation'} · Kotak UPI
           </p>
         </div>
-        {amountLabel && (
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#222A59] text-white text-xs font-extrabold tabular-nums">
-            {amountLabel}
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          <Image src="/assets/payments/upi.svg" alt="UPI" width={131} height={46} className="h-6 w-auto" />
+          {amountLabel && (
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#222A59] text-white text-xs font-extrabold tabular-nums">
+              {amountLabel}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Clickable QR Card */}
@@ -192,26 +196,23 @@ export default function UpiQrCard({
           <p className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 mb-2 text-center">
             {PAYMENT_LINK ? 'Or open a UPI app directly' : 'Choose your payment app'}
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {apps.map((app) => {
-              const style = APP_STYLES[app.id];
-              return (
-                <a
-                  key={app.id}
-                  href={app.href}
-                  onClick={() => handleUpiLaunch(false)}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-2 text-xs font-bold text-gray-700 hover:border-[#222A59] hover:text-[#222A59] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#222A59]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`inline-flex items-center justify-center w-5 h-5 rounded-md border text-[10px] font-black ${style.badge}`}
-                  >
-                    {style.short}
-                  </span>
-                  <span>{app.label}</span>
-                </a>
-              );
-            })}
+          <div className="grid grid-cols-3 gap-2">
+            {apps.map((app) => (
+              <a
+                key={app.id}
+                href={app.href}
+                onClick={() => handleUpiLaunch(false)}
+                className="min-h-[44px] inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-2 py-2 hover:border-[#222A59] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#222A59]"
+              >
+                <Image
+                  src={APP_LOGOS[app.id].src}
+                  alt={app.label}
+                  width={APP_LOGOS[app.id].width}
+                  height={APP_LOGOS[app.id].height}
+                  className={`w-auto max-w-full ${APP_LOGOS[app.id].className}`}
+                />
+              </a>
+            ))}
           </div>
         </div>
       )}

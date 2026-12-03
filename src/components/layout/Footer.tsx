@@ -3,7 +3,6 @@ import Image from "next/image";
 import {
   FiFacebook,
   FiInstagram,
-  FiYoutube,
   FiMail,
   FiPhone,
   FiMapPin,
@@ -27,7 +26,6 @@ const socials = [
   { icon: FiFacebook, href: "https://www.facebook.com/profile.php?id=61595950105175", label: "Facebook" },
   { icon: FaXTwitter, href: "https://x.com/bridgeofhope_", label: "X" },
   { icon: FiInstagram, href: "https://www.instagram.com/bridge.ofhope.foundation/", label: "Instagram" },
-  { icon: FiYoutube, href: "#", label: "YouTube" },
 ];
 
 /* Contact details are the same as on the Contact page (src/app/contact/page.tsx). */

@@ -67,12 +67,12 @@ export function upiPayLink(amountInr?: number, referenceCode?: string): string |
 }
 
 export interface UpiAppOption {
-  id: 'gpay' | 'phonepe' | 'paytm' | 'upi';
+  id: 'gpay' | 'phonepe' | 'paytm';
   label: string;
   href: string;
 }
 
-/** Direct app deep links so tapping GPay / PhonePe / Paytm / Any UPI works cleanly across Android & iOS. */
+/** Direct app deep links so tapping GPay / PhonePe / Paytm works cleanly across Android & iOS. */
 export function upiAppLinks(amountInr?: number, referenceCode?: string): UpiAppOption[] {
   const qs = buildUpiQuery(amountInr, referenceCode);
   if (!qs) return [];
@@ -80,7 +80,6 @@ export function upiAppLinks(amountInr?: number, referenceCode?: string): UpiAppO
     { id: 'gpay', label: 'Google Pay', href: `tez://upi/pay?${qs}` },
     { id: 'phonepe', label: 'PhonePe', href: `phonepe://pay?${qs}` },
     { id: 'paytm', label: 'Paytm', href: `paytmmp://pay?${qs}` },
-    { id: 'upi', label: 'Any UPI App', href: `upi://pay?${qs}` },
   ];
 }
 

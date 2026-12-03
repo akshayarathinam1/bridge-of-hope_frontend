@@ -27,6 +27,8 @@ function subscribeReducedMotion(onChange: () => void) {
 /** Cross-fading photos behind the home page banner. Does not play by itself for reduced motion. */
 export default function HeroSlideshow() {
   const [index, setIndex] = useState(0);
+  // Slides rendered so far: the current one and the next, so later photos don't slow the first load.
+  const [loaded, setLoaded] = useState(2);
   const [choice, setChoice] = useState<boolean | null>(null);
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -37,7 +39,10 @@ export default function HeroSlideshow() {
 
   useEffect(() => {
     if (!playing) return;
-    const timer = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), SLIDE_MS);
+    const timer = setTimeout(() => {
+      setIndex((index + 1) % SLIDES.length);
+      setLoaded((n) => Math.max(n, Math.min(index + 3, SLIDES.length)));
+    }, SLIDE_MS);
     return () => clearTimeout(timer);
   }, [playing, index]);
 
@@ -45,7 +50,7 @@ export default function HeroSlideshow() {
 
   return (
     <>
-      {SLIDES.map((slide, i) => (
+      {SLIDES.slice(0, loaded).map((slide, i) => (
         <Image
           key={slide.src}
           src={slide.src}

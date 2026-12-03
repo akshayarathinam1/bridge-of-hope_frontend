@@ -1,14 +1,16 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import PageHeader from '@/components/ui/PageHeader';
 import Button from '@/components/ui/Button';
 import CtaBanner from '@/components/sections/CtaBanner';
 import { TRUST_BOX_TEXT, UPDATES } from '@/lib/campaign';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Updates | Bridge of Hope Foundation',
-  description: 'See where every rupee goes: bills and handover photos from Bridge of Hope Foundation.',
-};
+export const metadata = pageMetadata({
+  title: 'Where Your Donation Goes',
+  description:
+    'See where every rupee goes. Bridge of Hope Foundation posts the bill and a photo here after every purchase or handover.',
+  path: '/updates',
+});
 
 /** Bills and handover photos. Entries are added to UPDATES in src/lib/campaign.ts. */
 export default function UpdatesPage() {

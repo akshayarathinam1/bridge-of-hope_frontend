@@ -10,6 +10,15 @@ import type { ProgramListItem } from '@/types/api';
 import { FiArrowUpRight } from 'react-icons/fi';
 import ProgramCards from './_components/ProgramCards';
 import { SITE_IMAGES } from '@/lib/images';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+
+export const metadata = pageMetadata({
+  title: 'Our Programs',
+  description:
+    'Blind children are our current focus. You can also support education, child and orphan care, elderly care, medical support and social service.',
+  path: '/programs',
+});
 
 /* Programs come from the dashboard; refresh about once a minute. */
 export const revalidate = 60;
@@ -84,6 +93,7 @@ export default async function ProgramsPage() {
 
   return (
     <main className="min-h-screen bg-white text-brand-black">
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Programs', path: '/programs' }])} />
 
       {/* ── PAGE HEADER ─────────────────────────────────────────────────── */}
       <PageHeader

@@ -4,6 +4,8 @@ import ThankYouContent from './_components/ThankYouContent';
 export const metadata = {
   title: 'Thank You | Bridge of Hope',
   description: 'Your donation has been received. Thank you for your generosity!',
+  // Personal receipt page: keep it out of search results.
+  robots: { index: false, follow: true },
 };
 
 export default function ThankYouPage() {

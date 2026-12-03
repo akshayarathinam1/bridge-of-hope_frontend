@@ -19,6 +19,8 @@ import {
   programImage,
 } from '@/lib/programs';
 import type { Program } from '@/types/api';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbJsonLd, metaDescription, pageMetadata } from '@/lib/seo';
 
 /* Every program page reads the dashboard's content and refreshes about once a minute. */
 export const revalidate = 60;
@@ -62,10 +64,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const program = await getProgram(slug);
   if (!program) return { title: 'Program | Bridge of Hope Foundation' };
-  return {
-    title: `${program.name} | Bridge of Hope Foundation`,
-    description: program.tagline || program.description,
-  };
+  return pageMetadata({
+    title: program.name,
+    description: metaDescription(program.description || program.tagline || program.name),
+    path: `/programs/${program.slug}`,
+  });
 }
 
 /* ─── Page ─────────────────────────────────────────────────────────────── */
@@ -82,6 +85,12 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
 
   return (
     <main className="min-h-screen bg-white text-brand-black">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Programs', path: '/programs' },
+          { name: program.name, path: `/programs/${program.slug}` },
+        ])}
+      />
 
       {/* ── PAGE HEADER ─────────────────────────────────────────────── */}
       <PageHeader title={program.name} subtitle={program.tagline} breadcrumb={program.name} />
@@ -106,10 +115,10 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
             {/* Left — Copy */}
             <div>
               <SectionLabel>{program.name}</SectionLabel>
-              <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-brand-black leading-[1.1] mt-3 mb-6">
+              <h2 className="text-4xl sm:text-5xl font-black tracking-tight text-brand-black leading-[1.1] mt-3 mb-6">
                 {lead && <>{lead}{' '}</>}
                 <span className="text-brand-orange">{highlight}</span>
-              </h1>
+              </h2>
               {program.description && (
                 <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-10 whitespace-pre-line">
                   {program.description}
@@ -119,9 +128,9 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
               {/* Focus Areas */}
               {extras.focusAreas.length > 0 && (
                 <div className="mb-10">
-                  <h2 className="text-xs uppercase tracking-widest font-extrabold text-gray-400 mb-5">
+                  <h3 className="text-xs uppercase tracking-widest font-extrabold text-gray-400 mb-5">
                     Our Focus
-                  </h2>
+                  </h3>
                   <ul className="space-y-4">
                     {extras.focusAreas.map((label, i) => (
                       <li key={label} className="flex items-center gap-4">

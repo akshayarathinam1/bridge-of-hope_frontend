@@ -77,7 +77,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
               className="lg:col-span-7"
             >
               <SectionLabel>Bridge of Hope</SectionLabel>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-black leading-[1.15] tracking-tight mt-2 mb-6">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-black leading-[1.15] tracking-tight mt-2 mb-6">
                 {story ? (
                   <>
                     {storyLead && <>{storyLead}{" "}</>}
@@ -89,7 +89,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                     <span className="text-brand-orange">you can see where every rupee goes.</span>
                   </>
                 )}
-              </h1>
+              </h2>
 
               <p className="text-gray-700 text-base sm:text-lg leading-relaxed mb-6 font-medium">
                 {storyParas[0] ?? ABOUT_PARAGRAPHS[0]}
