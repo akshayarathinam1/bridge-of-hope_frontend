@@ -122,7 +122,7 @@ export const FUNDRAISERS: Fundraiser[] = [
     giftId: 'braille-kit',
     label: 'Braille kits',
     title: 'Help a blind child read and write',
-    reason: 'Without Braille tools, a child depends on others for every lesson.',
+    reason: 'Without Braille tools, a child depends on others for every lesson. Help us buy a Braille kit for blind students.',
     image: SITE_IMAGES.heroBraille,
     imageAlt: 'Hands reading a Braille book by touch',
   },
@@ -131,7 +131,7 @@ export const FUNDRAISERS: Fundraiser[] = [
     giftId: 'cane',
     label: 'White canes',
     title: 'Help a blind child walk to school safely',
-    reason: 'Without a cane, the walk to school is harder and less safe.',
+    reason: 'Without a cane, the walk to school is harder and less safe. Help us buy a white cane for children who need one.',
     image: SITE_IMAGES.fundraiserCane,
     imageAlt: 'Person walking along a park path with a white cane',
   },
@@ -159,7 +159,7 @@ export const HERO_SUBLINE =
     : 'A starter pack gives one child all three.');
 
 export const ABOUT_PARAGRAPHS = [
-  ['Bridge of Hope Foundation is based in Royapuram, Chennai.', TRUST.reason].filter(Boolean).join(' '),
+  ['Bridge of Hope Foundation is an NGO in Chennai. We are a charity in Royapuram, and we are starting with blind children.', TRUST.reason].filter(Boolean).join(' '),
   'We want you to be able to check us. Every donation we receive and every rupee we spend will be shown on our Updates page, with the bill and a handover photo.',
   `Our focus ${CAMPAIGN_PERIOD} is blind children, alongside our other programmes.`,
 ];
@@ -212,12 +212,36 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   },
   {
     question: 'Can I visit?',
-    answer: 'Yes. Join our next handover day, or message us on WhatsApp at +91 98849 35959 to arrange a visit.',
+    answer: 'Yes. Our office is in Royapuram, Chennai. Join our next handover day, or message us on WhatsApp at +91 98849 35959 to arrange a visit.',
   },
   {
     question: 'Want to support as a business?',
     answer:
       'Talk to us. Message us on WhatsApp at +91 98849 35959 or email info@bhfoundations.com, and we will find a way to work together.',
+  },
+].filter((faq) => faq.answer);
+
+/** Confirmed contents of one Braille kit, as a full sentence. Empty until confirmed: the question stays hidden. */
+export const BRAILLE_KIT_CONTENTS = '';
+
+/** Questions on the Blind Children page. */
+export const BLIND_FAQS: { question: string; answer: string }[] = [
+  {
+    question: 'Who does this campaign help?',
+    answer: 'Visually impaired children. We are starting in Chennai.',
+  },
+  {
+    question: 'How can I donate to blind children?',
+    answer: 'Open our Donate page and choose a new dress, a Braille kit, a white cane, an eye check-up or a starter pack. You can also enter your own amount.',
+  },
+  { question: 'What is in a Braille kit?', answer: BRAILLE_KIT_CONTENTS },
+  {
+    question: 'What is in a starter pack?',
+    answer: 'A white cane, a Braille kit and an eye check-up for one child.',
+  },
+  {
+    question: 'How can I check how my gift was used?',
+    answer: 'After each handover we post the bills on our Updates page. Ask for updates when you donate and we will send them to you too.',
   },
 ].filter((faq) => faq.answer);
 

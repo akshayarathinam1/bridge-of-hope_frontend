@@ -11,7 +11,7 @@ import { TRUST } from '@/lib/campaign';
 /* Shown until the dashboard's Site text → Banner is filled in (or if the API is down). */
 const DEFAULT_HERO = {
   title: "Every life deserves a bridge to hope.",
-  subtitle: "Support elder care, education, blind children, medical care and social service.",
+  subtitle: "We are an NGO in Chennai, based in Royapuram. Donate for blind children, or support elder care, education, medical care and social service.",
   cta_text: "Donate Now",
   cta_link: "/donate",
 };

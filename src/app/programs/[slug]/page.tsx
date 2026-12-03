@@ -63,10 +63,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const program = await getProgram(slug);
-  if (!program) return { title: 'Program | Bridge of Hope Foundation' };
+  if (!program) return { title: 'Programme | Bridge of Hope Foundation' };
+  const extras = PROGRAM_EXTRAS[program.slug];
   return pageMetadata({
-    title: program.name,
-    description: metaDescription(program.description || program.tagline || program.name),
+    title: extras?.heading ?? program.name,
+    description: extras?.metaDescription ?? metaDescription(program.description || program.tagline || program.name),
     path: `/programs/${program.slug}`,
   });
 }
@@ -87,13 +88,13 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
     <main className="min-h-screen bg-white text-brand-black">
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: 'Programs', path: '/programs' },
+          { name: 'Programmes', path: '/programs' },
           { name: program.name, path: `/programs/${program.slug}` },
         ])}
       />
 
       {/* ── PAGE HEADER ─────────────────────────────────────────────── */}
-      <PageHeader title={program.name} subtitle={program.tagline} breadcrumb={program.name} />
+      <PageHeader title={extras.heading ?? program.name} subtitle={program.tagline} breadcrumb={program.name} />
 
       {/* ── HERO SPLIT ──────────────────────────────────────────────── */}
       <section className="py-20 sm:py-28 bg-white">
@@ -106,7 +107,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
               className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-brand-red transition-colors"
             >
               <FiArrowLeft className="w-3.5 h-3.5" />
-              Back to Programs
+              Back to Programmes
             </Link>
           </div>
 
@@ -119,6 +120,9 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
                 {lead && <>{lead}{' '}</>}
                 <span className="text-brand-orange">{highlight}</span>
               </h2>
+              {extras.plan && (
+                <p className="text-gray-700 text-base sm:text-lg leading-relaxed mb-5">{extras.plan}</p>
+              )}
               {program.description && (
                 <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-10 whitespace-pre-line">
                   {program.description}
@@ -211,7 +215,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
                 <FiArrowUpRight className="w-5 h-5" />
               </Button>
               <Button href="/programs" variant="outline" size="lg">
-                <span>View All Programs</span>
+                <span>View All Programmes</span>
                 <FiArrowUpRight className="w-5 h-5" />
               </Button>
             </div>

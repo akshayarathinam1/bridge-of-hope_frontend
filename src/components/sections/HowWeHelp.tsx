@@ -19,7 +19,7 @@ export default function HowWeHelp() {
               Our focus {CAMPAIGN_PERIOD}: <span className="text-brand-orange">blind children.</span>
             </h2>
             <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-xl">
-              We also support elder care, education, medical care and social service.
+              We are starting in Chennai, with visually impaired children first. We also support elder care, education, medical care and social service.
             </p>
             <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
               {INITIATIVE_LINKS.filter((item) => item.href !== BLIND_PAGE_HREF).map((item) => (

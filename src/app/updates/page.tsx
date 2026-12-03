@@ -3,7 +3,8 @@ import PageHeader from '@/components/ui/PageHeader';
 import Button from '@/components/ui/Button';
 import CtaBanner from '@/components/sections/CtaBanner';
 import { TRUST_BOX_TEXT, UPDATES } from '@/lib/campaign';
-import { pageMetadata } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   title: 'Where Your Donation Goes',
@@ -16,10 +17,14 @@ export const metadata = pageMetadata({
 export default function UpdatesPage() {
   return (
     <main className="min-h-screen bg-white text-brand-black">
-      <PageHeader title="See where every rupee goes" subtitle="Bills and handover photos, in one place." breadcrumb="Updates" />
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Updates', path: '/updates' }])} />
+      <PageHeader title="See where every rupee goes" subtitle="Donation bills and handover photos, in one place." breadcrumb="Updates" />
 
       <section className="py-16 sm:py-20 bg-white">
         <div className="container-site max-w-4xl">
+          <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-4">
+            We want to be a transparent charity. This page is where we will show how donations are used.
+          </p>
           <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-10">{TRUST_BOX_TEXT}</p>
 
           {UPDATES.length === 0 ? (

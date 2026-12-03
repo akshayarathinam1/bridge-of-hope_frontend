@@ -4,11 +4,13 @@ import { apiFetch } from '@/lib/api';
 import type { Paginated, GalleryImage, GalleryCategory } from '@/types/api';
 import GalleryClient from './_components/GalleryClient';
 import InstagramSection from './_components/InstagramSection';
-import { pageMetadata } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Photo Gallery',
-  description: 'Photos and Instagram posts from Bridge of Hope Foundation, Chennai.',
+  title: 'Photos and Instagram Posts',
+  description:
+    'See Instagram posts from Bridge of Hope Foundation in Royapuram, Chennai. Tap a picture to open the post on Instagram, or follow us there.',
   path: '/gallery',
 });
 
@@ -28,10 +30,11 @@ export default async function GalleryPage() {
 
   return (
     <main className="min-h-screen bg-white text-brand-black">
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Gallery', path: '/gallery' }])} />
       {/* ── PAGE HEADER ─────────────────────────────────────────────────── */}
       <PageHeader
-        title="Our Gallery"
-        subtitle={initialImages.length > 0 ? 'Photos from our work.' : 'Posts from our Instagram page.'}
+        title="Photos and Instagram posts"
+        subtitle={`${initialImages.length > 0 ? 'Photos from our work, and posts' : 'Posts'} from the Bridge of Hope Foundation Instagram page. Our office is in Royapuram, Chennai.`}
         breadcrumb="Gallery"
       />
 

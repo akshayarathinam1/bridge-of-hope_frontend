@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { FiArrowUpRight } from 'react-icons/fi';
 import ProgramIcon from '@/components/ui/ProgramIcon';
-import { programImage } from '@/lib/programs';
+import { PROGRAM_EXTRAS, programImage } from '@/lib/programs';
 import type { ProgramListItem } from '@/types/api';
 
 /* Shared card UI ─────────────────────────────────────────────────────────── */
@@ -49,6 +49,9 @@ function ProgramCard({ prog, index }: { prog: ProgramListItem; index: number }) 
           </h3>
           <p className="text-sm text-gray-500 leading-relaxed flex-1">
             {prog.tagline}
+            {PROGRAM_EXTRAS[prog.slug] && (
+              <span className="block mt-2">{PROGRAM_EXTRAS[prog.slug].summary}</span>
+            )}
           </p>
           <div className="flex items-center gap-1.5 mt-5 text-xs font-bold text-brand-red opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-200">
             <span>Learn more</span>

@@ -15,7 +15,7 @@ export { LEGACY_PROGRAM_SLUGS } from '@/lib/program-redirects';
  * Program slug → the donate page's cause key. Only these programs have a donation cause on the
  * donate page; a program added in the dashboard links to the general donate page instead.
  */
-const DONATE_CAUSE: Record<string, string> = {
+export const DONATE_CAUSE: Record<string, string> = {
   education: 'education',
   'child-orphan-care': 'orphanage',
   'elderly-care': 'old-age',
@@ -91,10 +91,18 @@ export async function fetchProgramList(): Promise<ProgramListItem[]> {
  * Name, tagline, description, cover photo and stats come from the dashboard.
  */
 export interface ProgramExtras {
+  /** Second line on the programme card. These programmes have not started, so write plans ("we want to"), not current work. */
+  summary?: string;
   focusAreas: string[];
   /** Used when the program has no cover photo in the dashboard. */
   image: string;
   imageAlt: string;
+  /** Search title and main heading; the programme's dashboard name is used when left out. */
+  heading?: string;
+  /** Search description; cut from the dashboard description when left out. */
+  metaDescription?: string;
+  /** First paragraph, above the dashboard description. Says what is planned and whether it has started. */
+  plan?: string;
   donateLabel: string;
   cta: { lead: string; highlight: string; text: string };
 }
@@ -103,11 +111,16 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
   education: {
     focusAreas: [
       'Access to learning opportunities',
-      'Educational resources and essential supplies',
+      'School books and essential supplies',
       "Encouraging children's growth and development",
     ],
     image: SITE_IMAGES.educationClassroom,
     imageAlt: 'Teacher reading with schoolchildren in a classroom',
+    summary: 'We want to help children with school supplies and a chance to learn.',
+    heading: 'Help Children Study in Chennai',
+    metaDescription:
+      'We plan to support child education in Chennai with school books and supplies. This programme has not started yet. Read what we want to do.',
+    plan: 'We plan to support child education in Chennai. We want to help children with school books and other supplies. This programme has not started yet, because we are starting with blind children.',
     donateLabel: 'Support Education',
     cta: {
       lead: 'Be a Part of',
@@ -117,12 +130,17 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
   },
   'child-orphan-care': {
     focusAreas: [
-      'Essential needs and daily care',
+      'Daily needs and care for orphan children',
       "Children's well-being and development",
       'A caring and supportive environment',
     ],
     image: SITE_IMAGES.orphanageMeal,
     imageAlt: 'Volunteer serving a meal to children sitting together at a shelter',
+    summary: 'We want to help with orphan care and daily needs for children.',
+    heading: 'Help Orphan Children in Chennai',
+    metaDescription:
+      'We want to help orphan children in Chennai with daily needs and care. This programme has not started yet. Read what we plan to do.',
+    plan: 'We also want to be a child care charity that helps orphan children in Chennai with daily needs and care. This programme has not started yet, because we are starting with blind children.',
     donateLabel: 'Support Child and Orphan Care',
     cta: {
       lead: 'Together, We Can',
@@ -132,12 +150,17 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
   },
   'elderly-care': {
     focusAreas: [
-      'Essential needs and daily support',
+      'Daily support for senior citizens',
       'Care, comfort, and companionship',
       'Promoting dignity and well-being',
     ],
     image: SITE_IMAGES.elderlyCare,
     imageAlt: 'Bridge of Hope volunteer sharing a smile with an elderly woman',
+    summary: 'We want to offer elder care, with company and daily support.',
+    heading: 'Help Elderly People in Chennai',
+    metaDescription:
+      'We want to help elderly people in Chennai with company and daily support. This programme has not started yet. Read our plans for senior citizens.',
+    plan: 'We want to help elderly people in Chennai. Our plan as an elderly care NGO is to give senior citizens company, comfort and daily support. This programme has not started yet, because we are starting with blind children.',
     donateLabel: 'Support Elderly Care',
     cta: {
       lead: 'Let Care',
@@ -149,10 +172,15 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
     focusAreas: [
       'Medical assistance for people in need',
       'Health awareness and community initiatives',
-      'Support for essential healthcare needs',
+      'Help with medicines and essential healthcare',
     ],
     image: SITE_IMAGES.medicalCheckup,
     imageAlt: 'Doctor checking an elderly woman’s blood pressure',
+    summary: 'We want to offer medical help to people and families who need it.',
+    heading: 'Medical Help in Chennai: Our Plan',
+    metaDescription:
+      'We want to offer medical help for poor families in Chennai, such as help with medicines. This programme has not started yet. Read what we plan to do.',
+    plan: 'We want to offer medical help for poor families in Chennai, such as help with medicines. This programme has not started yet, because we are starting with blind children.',
     donateLabel: 'Support Medical Care',
     cta: {
       lead: 'Help Make Healthcare',
@@ -163,11 +191,16 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
   'social-services': {
     focusAreas: [
       'Support for people facing hardship',
-      'Essential community assistance',
+      'Community support for families in need',
       'Promoting kindness and social responsibility',
     ],
     image: SITE_IMAGES.socialOutreach,
     imageAlt: 'Volunteer meeting with women and children during a community outreach visit',
+    summary: 'We want to help people and families going through hard times.',
+    heading: 'Help Families in Need in Chennai',
+    metaDescription:
+      'We plan to do social service in Chennai and help families in need through community support. This programme has not started yet. Read what we want to do.',
+    plan: 'We plan to do social service in Chennai and help families in need. This programme has not started yet, because we are starting with blind children.',
     donateLabel: 'Support Our Mission',
     cta: {
       lead: 'Be the Reason',

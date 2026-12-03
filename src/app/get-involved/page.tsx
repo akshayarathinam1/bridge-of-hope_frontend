@@ -45,7 +45,7 @@ const AVAILABILITY = [
 
 /* ─── Why volunteer ─────────────────────────────────────────────────── */
 const WHY_ITEMS = [
-  { icon: FiHeart, title: 'Help In Person', desc: 'Join our first handover day and help the Braille kits and canes reach the children.' },
+  { icon: FiHeart, title: 'Help In Person', desc: 'Volunteer with blind children. Join our first handover day and help the Braille kits and canes reach the children.' },
   { icon: FiUsers, title: 'Start With Us', desc: 'We are beginning in Chennai, with blind children first.' },
   { icon: FiCalendar, title: 'Flexible Schedule', desc: 'Tell us when you are free: weekdays, weekends or one-off events.' },
   { icon: FiBookOpen, title: 'Use Your Skills', desc: 'Tell us what you are good at and we will see where it helps.' },
@@ -117,7 +117,7 @@ export default function GetInvolvedPage() {
     <main className="min-h-screen bg-white text-brand-black">
       {/* ── PAGE HEADER ───────────────────────────────────────────────── */}
       <PageHeader
-        title="Get Involved"
+        title="Volunteer with us in Chennai"
         subtitle="Your time, skills, and passion can make a real difference. Join our volunteer family today."
         breadcrumb="Get Involved"
       />
@@ -177,7 +177,7 @@ export default function GetInvolvedPage() {
                   <span className="text-brand-orange">Volunteer Family</span>
                 </h2>
                 <p className="text-gray-600 text-sm leading-relaxed">
-                  Fill in the short form and our volunteer coordinator will reach out within 2 working days to discuss next steps.
+                  To volunteer in Chennai, fill in the short form and our volunteer coordinator will reach out within 2 working days to discuss next steps.
                 </p>
               </div>
 
@@ -251,12 +251,13 @@ export default function GetInvolvedPage() {
                   {/* Name + Email */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="volunteer-name" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                         Full Name <span className="text-brand-red">*</span>
                       </label>
                       <div className="relative">
                         <FiUser className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <input
+                          id="volunteer-name"
                           type="text" required
                           placeholder="Your full name"
                           value={form.name}
@@ -267,12 +268,13 @@ export default function GetInvolvedPage() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="volunteer-email" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                         Email <span className="text-brand-red">*</span>
                       </label>
                       <div className="relative">
                         <FiMail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <input
+                          id="volunteer-email"
                           type="email" required
                           placeholder="you@example.com"
                           value={form.email} onChange={set('email')}
@@ -285,12 +287,13 @@ export default function GetInvolvedPage() {
                   {/* Phone + Availability */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="volunteer-phone" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                         Phone Number
                       </label>
                       <div className="relative">
                         <FiPhone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <input
+                          id="volunteer-phone"
                           type="tel"
                           placeholder="+91 98765 43210"
                           value={form.phone}
@@ -302,12 +305,13 @@ export default function GetInvolvedPage() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="volunteer-availability" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                         Availability
                       </label>
                       <div className="relative">
                         <FiCalendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                         <select
+                          id="volunteer-availability"
                           value={form.availability} onChange={set('availability')}
                           className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all appearance-none"
                         >
@@ -322,10 +326,10 @@ export default function GetInvolvedPage() {
 
                   {/* Area of interest */}
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <p id="volunteer-area" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                       Area of Interest
-                    </label>
-                    <div className="flex flex-wrap gap-2">
+                    </p>
+                    <div role="group" aria-labelledby="volunteer-area" className="flex flex-wrap gap-2">
                       {AREAS.map((a) => {
                         const Icon = a.icon;
                         const active = form.area === a.value;
@@ -333,6 +337,7 @@ export default function GetInvolvedPage() {
                           <button
                             key={a.value}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => setForm((f) => ({ ...f, area: a.value }))}
                             className={
                               'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border-2 transition-all duration-150 cursor-pointer ' +
@@ -351,13 +356,14 @@ export default function GetInvolvedPage() {
 
                   {/* Message */}
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label htmlFor="volunteer-message" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                       Why do you want to volunteer?{' '}
                       <span className="text-brand-red">*</span>
                     </label>
                     <div className="relative">
                       <FiMessageSquare className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400" />
                       <textarea
+                        id="volunteer-message"
                         required rows={4} maxLength={5000}
                         placeholder="Tell us about yourself and your motivation to volunteer…"
                         value={form.message} onChange={set('message')}

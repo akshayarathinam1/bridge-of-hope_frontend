@@ -362,6 +362,7 @@ function DonationForm({
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-bold select-none">₹</span>
               <input
                 type="text" inputMode="numeric" placeholder="Custom amount (or leave blank)"
+                aria-label="Custom amount in rupees (optional)"
                 value={custom} onChange={(e) => handleCustom(e.target.value)}
                 className="w-full min-h-[44px] pl-8 pr-4 py-2.5 rounded-2xl border border-gray-200 bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
               />
@@ -410,6 +411,7 @@ function DonationForm({
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-bold select-none">₹</span>
             <input
               type="text" inputMode="numeric" placeholder="Custom amount"
+              aria-label="Custom amount in rupees"
               value={custom} onChange={(e) => handleCustom(e.target.value)}
               className="w-full pl-8 pr-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
             />
@@ -423,12 +425,12 @@ function DonationForm({
 
         <div className="space-y-4">
           {[
-            { label: 'Full Name', required: true, type: 'text', value: name, setter: setName, placeholder: 'Your full name', autoComplete: 'name' },
-            { label: 'Email Address', required: true, type: 'email', value: email, setter: setEmail, placeholder: 'you@example.com', autoComplete: 'email' },
-            { label: 'Phone', required: false, type: 'tel', value: phone, setter: setPhone, placeholder: '+91 98765 43210', autoComplete: 'tel' },
+            { id: 'donor-name', label: 'Full Name', required: true, type: 'text', value: name, setter: setName, placeholder: 'Your full name', autoComplete: 'name' },
+            { id: 'donor-email', label: 'Email Address', required: true, type: 'email', value: email, setter: setEmail, placeholder: 'you@example.com', autoComplete: 'email' },
+            { id: 'donor-phone', label: 'Phone', required: false, type: 'tel', value: phone, setter: setPhone, placeholder: '+91 98765 43210', autoComplete: 'tel' },
           ].map((field) => (
             <div key={field.label}>
-              <label className="block text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-1.5">
+              <label htmlFor={field.id} className="block text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-1.5">
                 {field.label}
                 {field.required
                   ? <span className="text-brand-red"> *</span>
@@ -436,7 +438,7 @@ function DonationForm({
                 }
               </label>
               <input
-                id={field.type === 'email' ? 'donor-email' : undefined}
+                id={field.id}
                 type={field.type} required={field.required}
                 value={field.value}
                 onChange={(e) => field.setter(field.type === 'text' ? lettersOnly(e.target.value) : field.type === 'tel' ? phoneOnly(e.target.value) : e.target.value)}
@@ -585,7 +587,8 @@ export default function DonatePageClient() {
       {/* ── HERO SPLIT ────────────────────────────────────────────────── */}
       <section className="py-16 sm:py-24 bg-white">
         <div className="container-site">
-          <AnimatePresence mode="wait">
+          {/* initial={false}: the first view is visible straight away; only switching causes animates */}
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeKey}
               initial={{ opacity: 0, y: 16 }}

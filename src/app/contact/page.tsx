@@ -108,7 +108,10 @@ export default function ContactPage() {
                   <span className="text-brand-orange">Hear From You</span>
                 </h2>
                 <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                  Whether you have questions about our initiatives, want to support our programs, or need assistance, our team is always here to help.
+                  Bridge of Hope Foundation is a charity in Royapuram. To visit us in Chennai, message us first on WhatsApp.
+                </p>
+                <p className="text-gray-600 text-sm sm:text-base leading-relaxed mt-3">
+                  Whether you have questions about our initiatives, want to support our programmes, or need assistance, our team is always here to help.
                 </p>
               </div>
 
@@ -171,7 +174,7 @@ export default function ContactPage() {
                       info@bhfoundations.com
                     </a>
                     <span className="text-xs text-gray-500">
-                      Response within 24 business hours
+                      We reply within 2 working days
                     </span>
                   </div>
                 </div>
@@ -297,10 +300,11 @@ export default function ContactPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="contact-name" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                         Full Name <span className="text-brand-red">*</span>
                       </label>
                       <input
+                        id="contact-name"
                         type="text"
                         required
                         placeholder="Your full name"
@@ -312,10 +316,11 @@ export default function ContactPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="contact-email" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                         Email Address <span className="text-brand-red">*</span>
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
                         placeholder="your.email@example.com"
@@ -328,10 +333,11 @@ export default function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="contact-phone" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                         Phone Number
                       </label>
                       <input
+                        id="contact-phone"
                         type="tel"
                         placeholder="+91 98765 43210"
                         value={formData.phone}
@@ -344,10 +350,11 @@ export default function ContactPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="contact-subject" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                         Subject <span className="text-brand-red">*</span>
                       </label>
                       <input
+                        id="contact-subject"
                         type="text"
                         required
                         placeholder="Subject of your message"
@@ -359,10 +366,11 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label htmlFor="contact-message" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                       Your Message <span className="text-brand-red">*</span>
                     </label>
                     <textarea
+                      id="contact-message"
                       required
                       maxLength={5000}
                       rows={5}

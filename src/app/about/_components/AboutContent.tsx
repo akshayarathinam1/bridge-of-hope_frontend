@@ -59,7 +59,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
           1. PAGE HEADER & INTRO: Building a Better Tomorrow, Together
       ───────────────────────────────────────────────────────────── */}
       <PageHeader
-        title="About Us"
+        title="About Bridge of Hope Foundation"
         subtitle="At Bridge of Hope, we believe that every person deserves the opportunity to live with dignity, hope, and purpose."
         breadcrumb="About Us"
       />

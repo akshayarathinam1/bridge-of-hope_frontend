@@ -1,9 +1,10 @@
-import { Suspense } from 'react';
+import JsonLd from '@/components/JsonLd';
 import PageHeader from '@/components/ui/PageHeader';
 import DonatePageClient from '@/components/sections/DonatePageClient';
 import CtaBanner from '@/components/sections/CtaBanner';
 import { CAMPAIGN_PERIOD } from '@/lib/campaign';
-import { pageMetadata } from '@/lib/seo';
+import { DONATE_CAUSE } from '@/lib/programs';
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
 /* The canonical has no ?cause=, so the pre-selected versions count as this one page. */
 export const metadata = pageMetadata({
@@ -13,17 +14,25 @@ export const metadata = pageMetadata({
   path: '/donate',
 });
 
-export default function DonatePage() {
+export default async function DonatePage({ searchParams }: PageProps<'/donate'>) {
+  /* Reading ?cause= here renders the page per request, so the form is in the first HTML (no "Loading…" swap). */
+  const { cause } = await searchParams;
+  /* A link to another programme, e.g. ?cause=education, keeps a neutral heading. */
+  const otherCause = typeof cause === 'string' && Object.values(DONATE_CAUSE).includes(cause);
+
   return (
     <main className="min-h-screen bg-white">
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Donate', path: '/donate' }])} />
       <PageHeader
-        title="Choose your gift"
-        subtitle={`Our focus ${CAMPAIGN_PERIOD}: blind children.`}
+        title={otherCause ? 'Choose your gift' : 'Donate to help blind children'}
+        subtitle={
+          otherCause
+            ? `Our focus ${CAMPAIGN_PERIOD}: blind children.`
+            : `Donate online for a Braille kit, white cane or eye check-up. Our focus ${CAMPAIGN_PERIOD}: blind children.`
+        }
         breadcrumb="Donate"
       />
-      <Suspense fallback={<div className="py-20 text-center text-gray-400 text-sm">Loading…</div>}>
-        <DonatePageClient />
-      </Suspense>
+      <DonatePageClient />
       <CtaBanner />
     </main>
   );
