@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import PageHeader from '@/components/ui/PageHeader';
 import Button from '@/components/ui/Button';
+import PageInfo from '@/components/sections/PageInfo';
 import CtaBanner from '@/components/sections/CtaBanner';
 import { TRUST_BOX_TEXT, UPDATES } from '@/lib/campaign';
 import JsonLd from '@/components/JsonLd';
@@ -61,6 +62,7 @@ export default function UpdatesPage() {
         </div>
       </section>
 
+      <PageInfo page="updates" className="bg-gray-50" />
       <CtaBanner />
     </main>
   );

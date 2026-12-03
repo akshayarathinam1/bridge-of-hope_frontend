@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionLabel from '@/components/ui/SectionLabel';
+import PageInfo from '@/components/sections/PageInfo';
 import CtaBanner from '@/components/sections/CtaBanner';
 import { CAMPAIGN_PERIOD } from '@/lib/campaign';
 import { apiFetch } from '@/lib/api';
@@ -86,6 +87,7 @@ export default async function ProgramsPage() {
       </section>
 
       {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
+      <PageInfo page="programs" className="bg-gray-50" />
       <CtaBanner />
     </main>
   );

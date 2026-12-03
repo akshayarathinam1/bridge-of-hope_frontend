@@ -1,4 +1,5 @@
 import PageHeader from '@/components/ui/PageHeader';
+import PageInfo from '@/components/sections/PageInfo';
 import CtaBanner from '@/components/sections/CtaBanner';
 import { apiFetch } from '@/lib/api';
 import type { Paginated, GalleryImage, GalleryCategory } from '@/types/api';
@@ -50,6 +51,7 @@ export default async function GalleryPage() {
       <InstagramSection />
 
       {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
+      <PageInfo page="gallery" className="bg-gray-50" />
       <CtaBanner />
     </main>
   );

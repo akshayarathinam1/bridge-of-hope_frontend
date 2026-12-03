@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionLabel from "@/components/ui/SectionLabel";
+import PageInfo from "@/components/sections/PageInfo";
 import CtaBanner from "@/components/sections/CtaBanner";
 import {
   FiPhone,
@@ -418,6 +419,7 @@ export default function ContactPage() {
       {/* ─────────────────────────────────────────────────────────────────────
           3. CTA BANNER
       ───────────────────────────────────────────────────────────────────── */}
+      <PageInfo page="contact" className="bg-gray-50" />
       <CtaBanner />
     </main>
   );

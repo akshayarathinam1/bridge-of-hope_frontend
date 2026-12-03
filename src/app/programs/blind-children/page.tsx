@@ -1,5 +1,6 @@
 import PageHeader from '@/components/ui/PageHeader';
 import Fundraisers from '@/components/sections/Fundraisers';
+import PageInfo from '@/components/sections/PageInfo';
 import CtaBanner from '@/components/sections/CtaBanner';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { BLIND_FAQS, CAMPAIGN_PERIOD } from '@/lib/campaign';
@@ -31,6 +32,7 @@ export default function BlindChildrenPage() {
         breadcrumb="Blind Children"
       />
       <Fundraisers />
+      <PageInfo page="blind-children" />
       {/* Plain text, not an accordion, so every answer is in the page for search engines. */}
       <section className="py-14 sm:py-20 bg-gray-50 border-t border-gray-100">
         <div className="container-site">

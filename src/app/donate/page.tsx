@@ -1,6 +1,7 @@
 import JsonLd from '@/components/JsonLd';
 import PageHeader from '@/components/ui/PageHeader';
 import DonatePageClient from '@/components/sections/DonatePageClient';
+import PageInfo from '@/components/sections/PageInfo';
 import CtaBanner from '@/components/sections/CtaBanner';
 import { CAMPAIGN_PERIOD } from '@/lib/campaign';
 import { DONATE_CAUSE } from '@/lib/programs';
@@ -10,7 +11,7 @@ import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'Donate to Help Blind Children',
   description:
-    'Choose your gift: help give a blind child a white cane, a Braille kit and an eye check-up, and see where every rupee goes.',
+    'Donate online by UPI to help blind children. Choose a Braille kit, white cane or eye check-up, or your own amount, and see where every rupee goes.',
   path: '/donate',
 });
 
@@ -33,6 +34,7 @@ export default async function DonatePage({ searchParams }: PageProps<'/donate'>)
         breadcrumb="Donate"
       />
       <DonatePageClient />
+      <PageInfo page="donate" className="bg-gray-50" />
       <CtaBanner />
     </main>
   );

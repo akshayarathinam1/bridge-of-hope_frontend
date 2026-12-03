@@ -7,6 +7,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import SectionLabel from '@/components/ui/SectionLabel';
 import Button from '@/components/ui/Button';
 import ProgramIcon from '@/components/ui/ProgramIcon';
+import PageInfo from '@/components/sections/PageInfo';
 import CtaBanner from '@/components/sections/CtaBanner';
 import { apiFetch } from '@/lib/api';
 import {
@@ -21,6 +22,7 @@ import {
 import type { Program } from '@/types/api';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbJsonLd, metaDescription, pageMetadata } from '@/lib/seo';
+import { PAGE_INFO, type PageInfoKey } from '@/lib/page-info';
 
 /* Every program page reads the dashboard's content and refreshes about once a minute. */
 export const revalidate = 60;
@@ -196,6 +198,9 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
           </div>
         </div>
       </section>
+
+      {/* Programmes added later in the dashboard have no block. */}
+      {Object.hasOwn(PAGE_INFO, program.slug) && <PageInfo page={program.slug as PageInfoKey} />}
 
       {/* ── CTA STRIP ───────────────────────────────────────────────── */}
       <section className="py-16 sm:py-20 bg-gray-50 border-y border-gray-100">

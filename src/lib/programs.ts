@@ -177,7 +177,7 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
     image: SITE_IMAGES.medicalCheckup,
     imageAlt: 'Doctor checking an elderly woman’s blood pressure',
     summary: 'We want to offer medical help to people and families who need it.',
-    heading: 'Medical Help in Chennai: Our Plan',
+    heading: 'Medical Help Plans in Chennai',
     metaDescription:
       'We want to offer medical help for poor families in Chennai, such as help with medicines. This programme has not started yet. Read what we plan to do.',
     plan: 'We want to offer medical help for poor families in Chennai, such as help with medicines. This programme has not started yet, because we are starting with blind children.',

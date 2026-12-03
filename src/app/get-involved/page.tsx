@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionLabel from '@/components/ui/SectionLabel';
+import PageInfo from '@/components/sections/PageInfo';
 import CtaBanner from '@/components/sections/CtaBanner';
 import {
   FiUser,
@@ -401,6 +402,7 @@ export default function GetInvolvedPage() {
       </section>
 
       {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
+      <PageInfo page="get-involved" className="bg-gray-50" />
       <CtaBanner />
     </main>
   );

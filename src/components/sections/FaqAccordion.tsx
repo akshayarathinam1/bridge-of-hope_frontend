@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useId, useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import type { FAQ } from "@/types/api";
 
 export default function FaqAccordion({ faqs }: { faqs: FAQ[] }) {
+  const id = useId();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggle = (i: number) => {
@@ -28,6 +28,8 @@ export default function FaqAccordion({ faqs }: { faqs: FAQ[] }) {
             <button
               type="button"
               onClick={() => toggle(i)}
+              aria-expanded={isOpen}
+              aria-controls={`${id}-${i}`}
               className="w-full text-left p-4 sm:p-6 flex items-center justify-between gap-3 sm:gap-4 font-bold text-sm sm:text-lg text-brand-black"
             >
               <span className={isOpen ? "text-brand-red" : ""}>
@@ -40,20 +42,19 @@ export default function FaqAccordion({ faqs }: { faqs: FAQ[] }) {
               />
             </button>
 
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <div className="px-4 pb-4 sm:px-6 sm:pb-6 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
-                    {faq.answer}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Closed answers stay in the page for search engines; invisible keeps them away from screen readers. */}
+            <div
+              id={`${id}-${i}`}
+              className={`grid transition-all duration-300 motion-reduce:transition-none ${
+                isOpen ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div className="px-4 pb-4 sm:px-6 sm:pb-6 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
+                  {faq.answer}
+                </div>
+              </div>
+            </div>
           </div>
         );
       })}

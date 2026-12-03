@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Button from "@/components/ui/Button";
+import PageInfo from "@/components/sections/PageInfo";
 import CtaBanner from "@/components/sections/CtaBanner";
 import HowWeHelp from "@/components/sections/HowWeHelp";
 import { ABOUT_PARAGRAPHS, TRUST_DETAILS } from "@/lib/campaign";
@@ -723,6 +724,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
       {/* ─────────────────────────────────────────────────────────────
           10. GLOBAL CALL TO ACTION BANNER (Zero yellow, brand red/black)
       ───────────────────────────────────────────────────────────── */}
+      <PageInfo page="about" className="bg-gray-50" />
       <CtaBanner />
     </main>
   );

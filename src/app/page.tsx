@@ -6,6 +6,7 @@ import DonationImpactCard from "@/components/sections/DonationImpactCard";
 // import PhotoMosaic from "@/components/sections/PhotoMosaic";
 import UpcomingEvents from "@/components/sections/UpcomingEvents";
 import FaqSection from "@/components/sections/FaqSection";
+import PageInfo from "@/components/sections/PageInfo";
 import CtaBanner from "@/components/sections/CtaBanner";
 import { fetchHero } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
@@ -39,6 +40,9 @@ export default async function Home() {
 
       {/* 6. Donate form and "See where every rupee goes" box */}
       <DonationImpactCard />
+
+      {/* How donating works, with links to the main pages */}
+      <PageInfo page="home" />
 
       {/* 7. Photo Mosaic: hidden until there are 4 to 6 real, captioned photos with consent */}
       {/* <PhotoMosaic /> */}
