@@ -47,14 +47,14 @@ function ProgramCard({ prog, index }: { prog: ProgramListItem; index: number }) 
           <h3 className="text-lg font-extrabold text-brand-black group-hover:text-brand-red transition-colors duration-200 mb-2 leading-snug">
             {prog.name}
           </h3>
-          <p className="text-sm text-gray-500 leading-relaxed flex-1">
-            {prog.tagline}
-            {PROGRAM_EXTRAS[prog.slug] && (
-              <span className="block mt-2">{PROGRAM_EXTRAS[prog.slug].summary}</span>
-            )}
+          <p className="mb-2 self-start rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-bold text-gray-700">
+            {prog.slug === 'blind-children' ? 'Starting now' : PROGRAM_EXTRAS[prog.slug] ? 'Planned next' : 'Programme'}
           </p>
-          <div className="flex items-center gap-1.5 mt-5 text-xs font-bold text-brand-red opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-200">
-            <span>Learn more</span>
+          <p className="text-sm text-gray-600 leading-relaxed flex-1">
+            {PROGRAM_EXTRAS[prog.slug]?.summary ?? prog.tagline}
+          </p>
+          <div className="flex items-center gap-1.5 mt-5 text-xs font-bold text-brand-red">
+            <span>{prog.slug === 'blind-children' ? 'Help now' : 'Read the plan'}</span>
             <FiArrowUpRight className="w-3.5 h-3.5" />
           </div>
         </div>

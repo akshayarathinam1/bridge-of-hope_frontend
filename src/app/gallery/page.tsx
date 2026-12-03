@@ -11,7 +11,7 @@ import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'Photos and Instagram Posts',
   description:
-    'See Instagram posts from Bridge of Hope Foundation in Royapuram, Chennai. Tap a picture to open the post on Instagram, or follow us there.',
+    'See Instagram posts from Bridge of Hope Foundation in Royapuram, Chennai. Follow our campaign for blind children and share it with a friend.',
   path: '/gallery',
 });
 
@@ -35,7 +35,11 @@ export default async function GalleryPage() {
       {/* ── PAGE HEADER ─────────────────────────────────────────────────── */}
       <PageHeader
         title="Photos and Instagram posts"
-        subtitle={`${initialImages.length > 0 ? 'Photos from our work, and posts' : 'Posts'} from the Bridge of Hope Foundation Instagram page. Our office is in Royapuram, Chennai.`}
+        subtitle={
+          initialImages.length > 0
+            ? 'Photos, and posts from our Instagram page.'
+            : 'These are posts from our Instagram page. Pictures in these posts are for illustration. We will add real handover photos when we have them and have consent.'
+        }
         breadcrumb="Gallery"
       />
 
@@ -52,7 +56,7 @@ export default async function GalleryPage() {
 
       {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
       <PageInfo page="gallery" className="bg-gray-50" />
-      <CtaBanner />
+      <CtaBanner title="Share one post with someone who would care." label="Help a blind child" />
     </main>
   );
 }

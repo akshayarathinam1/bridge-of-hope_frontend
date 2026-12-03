@@ -34,11 +34,9 @@ import { SITE_IMAGES } from '@/lib/images';
 
 /* Shown until the dashboard's Site text → About page → Values is filled in. */
 const DEFAULT_VALUES = [
-  { title: "Compassion", desc: "We listen, understand, and respond with empathy to people facing difficult circumstances." },
-  { title: "Dignity", desc: "Every person we serve deserves respect, regardless of their circumstances." },
-  { title: "Integrity", desc: "We believe trust is built through honesty, responsibility, and transparency." },
-  { title: "Service", desc: "We are committed to putting people and communities at the heart of everything we do." },
-  { title: "Community", desc: "Lasting change happens when people come together. We believe everyone has a role to play." },
+  { title: "Dignity", desc: "We help people. We do not pity them." },
+  { title: "Honesty", desc: "We say what has started and what is still a plan." },
+  { title: "Listening", desc: "We ask what a child needs before we buy." },
 ];
 const VALUE_ICONS = [FiHeart, FiFeather, FiShield, FiUserCheck, FiUsers];
 
@@ -314,7 +312,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 </h3>
 
                 {(mission ? paragraphs(mission.content) : [
-                  "To support vulnerable communities with care, compassion and meaningful opportunities.",
+                  "To support people in need with care and respect, starting with blind children in Chennai.",
                 ]).map((para, i) => (
                   <p key={i} className="text-gray-700 text-sm sm:text-base leading-relaxed mb-6 font-medium">{para}</p>
                 ))}
@@ -418,12 +416,12 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
           <div className="text-center max-w-3xl mx-auto mb-14">
             <SectionLabel>Our Core Principles</SectionLabel>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-black tracking-tight mt-2">
-              Our{" "}
-              <span className="text-brand-orange">Values</span>
+              What we{" "}
+              <span className="text-brand-orange">believe</span>
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+          <div className="flex flex-wrap justify-center gap-6">
             {values.map((val, idx) => (
               <motion.div
                 key={val.title}
@@ -431,7 +429,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="p-6 rounded-3xl bg-gray-50/70 border-2 border-gray-100 hover:border-brand-red hover:bg-white transition-all duration-300 shadow-sm hover:shadow-lg flex flex-col justify-between"
+                className="w-full sm:w-72 p-6 rounded-3xl bg-gray-50/70 border-2 border-gray-100 hover:border-brand-red hover:bg-white transition-all duration-300 shadow-sm hover:shadow-lg flex flex-col justify-between"
               >
                 <div>
                   <div className="w-12 h-12 rounded-2xl bg-brand-red text-white flex items-center justify-center mb-5 shadow-md">
@@ -644,16 +642,16 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
           {/* Bottom callout & buttons */}
           <div className="text-center max-w-2xl mx-auto">
             <p className="text-base sm:text-lg font-bold text-brand-black mb-8">
-              Together, we can turn small acts of kindness into meaningful change.
+              Be one of the people who help us begin.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
               <Button href="/donate" size="lg">
-                <span>Donate Now</span>
+                <span>Help a blind child</span>
                 <FiArrowUpRight className="w-5 h-5" />
               </Button>
               <Button href="/get-involved" variant="outline" size="lg">
-                <span>Become a Volunteer</span>
+                <span>Volunteer with us</span>
                 <FiArrowUpRight className="w-5 h-5" />
               </Button>
             </div>
@@ -725,7 +723,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
           10. GLOBAL CALL TO ACTION BANNER (Zero yellow, brand red/black)
       ───────────────────────────────────────────────────────────── */}
       <PageInfo page="about" className="bg-gray-50" />
-      <CtaBanner />
+      <CtaBanner title="Be one of the people who help us begin." label="Help a blind child" />
     </main>
   );
 }

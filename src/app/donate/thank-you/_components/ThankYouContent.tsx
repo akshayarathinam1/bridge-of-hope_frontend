@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fi';
 import type { DonationStatusResponse } from '@/types/api';
 import { readReceiptEmail } from '@/lib/emailCheck';
+import { BLIND_CAMPAIGN_SLUG, whatsappShareHref } from '@/lib/campaign';
 import BankTransferDetails from '@/components/sections/BankTransferDetails';
 
 /* sessionStorage never changes while this page is open, so there is nothing to subscribe to. */
@@ -217,13 +218,26 @@ export default function ThankYouContent() {
       </motion.div>
 
       <h1 className="text-3xl sm:text-4xl font-black text-brand-black tracking-tight mb-2">
-        Thank You
-        {status.donor_first_name ? `, ${status.donor_first_name}` : ''}!
+        {/blind/i.test(status.campaign) ? (
+          'Thank you. You chose to help a child.'
+        ) : (
+          <>Thank You{status.donor_first_name ? `, ${status.donor_first_name}` : ''}!</>
+        )}
       </h1>
       <p className="text-brand-orange font-semibold text-sm mb-8">
         Your donation has been received.
-        {/blind/i.test(status.campaign) && ' We will send you photos and the bill after the handover.'}
+        {/blind/i.test(status.campaign) && ' We will post the bills on our Updates page after the handover. Would you share this campaign with one person who would care too?'}
       </p>
+      {/blind/i.test(status.campaign) && (
+        <a
+          href={whatsappShareHref('Help a blind child learn by touch', BLIND_CAMPAIGN_SLUG)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-8 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand-navy text-white text-sm font-bold"
+        >
+          Share on WhatsApp
+        </a>
+      )}
 
       {/* Donation summary card */}
       <div className="bg-gray-50 border border-gray-200 rounded-3xl p-6 text-left mb-8 space-y-4">

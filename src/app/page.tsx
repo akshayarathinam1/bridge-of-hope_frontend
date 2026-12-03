@@ -12,9 +12,9 @@ import { fetchHero } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Bridge of Hope Foundation, Chennai | Help Blind Children",
+  title: "NGO for Blind Children in Chennai | Bridge of Hope",
   description:
-    "Give a blind child the power to learn: Braille kits, white canes and eye check-ups. Chennai-based Bridge of Hope Foundation shows where every rupee goes.",
+    "Help a blind child in Chennai read, write and walk with more confidence. Choose a Braille kit, white cane, eye check-up or new dress, and give today.",
   path: "/",
   absoluteTitle: true,
 });
@@ -30,7 +30,7 @@ export default async function Home() {
       <Hero hero={hero} />
 
       {/* 2. Fundraisers: what blind children need, with real totals */}
-      <Fundraisers />
+      <Fundraisers title="What will you give?" intro="Pick the one that means most to you." />
 
       {/* 3. How We Help: the active programme only */}
       <HowWeHelp />
@@ -54,7 +54,7 @@ export default async function Home() {
       <FaqSection />
 
       {/* 10. CTA Banner */}
-      <CtaBanner />
+      <CtaBanner title="A child's next lesson could begin with you." text="One gift is enough to take part." label="Choose my gift" />
     </main>
   );
 }

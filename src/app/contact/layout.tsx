@@ -5,7 +5,7 @@ import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'Contact Us in Royapuram, Chennai',
   description:
-    'Call or WhatsApp Bridge of Hope Foundation on +91 98849 35959, email info@bhfoundations.com or send a message. Our office is in Royapuram, Chennai.',
+    'Ask us anything before you donate. WhatsApp or call +91 98849 35959, or email info@bhfoundations.com. Our office is in Royapuram, Chennai.',
   path: '/contact',
 });
 

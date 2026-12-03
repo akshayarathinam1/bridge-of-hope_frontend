@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionLabel from '@/components/ui/SectionLabel';
 import PageInfo from '@/components/sections/PageInfo';
@@ -46,10 +47,9 @@ const AVAILABILITY = [
 
 /* ─── Why volunteer ─────────────────────────────────────────────────── */
 const WHY_ITEMS = [
-  { icon: FiHeart, title: 'Help In Person', desc: 'Volunteer with blind children. Join our first handover day and help the Braille kits and canes reach the children.' },
-  { icon: FiUsers, title: 'Start With Us', desc: 'We are beginning in Chennai, with blind children first.' },
-  { icon: FiCalendar, title: 'Flexible Schedule', desc: 'Tell us when you are free: weekdays, weekends or one-off events.' },
-  { icon: FiBookOpen, title: 'Use Your Skills', desc: 'Tell us what you are good at and we will see where it helps.' },
+  { icon: FiHeart, title: 'Join our first handover day', desc: 'Help the Braille kits and canes reach the children.' },
+  { icon: FiBookOpen, title: 'Use a skill you already have', desc: 'Writing, photos, design, driving or Tamil translation.' },
+  { icon: FiUsers, title: 'Share the campaign', desc: 'One message to one friend is a real start.' },
 ];
 
 export default function GetInvolvedPage() {
@@ -119,7 +119,7 @@ export default function GetInvolvedPage() {
       {/* ── PAGE HEADER ───────────────────────────────────────────────── */}
       <PageHeader
         title="Volunteer with us in Chennai"
-        subtitle="Your time, skills, and passion can make a real difference. Join our volunteer family today."
+        subtitle="Not everyone can give money. Your time matters too. Tell us when you are free and what you are good at, and we will look for a place where it helps."
         breadcrumb="Get Involved"
       />
 
@@ -134,7 +134,7 @@ export default function GetInvolvedPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {WHY_ITEMS.map((item, i) => {
               const Icon = item.icon;
               return (
@@ -178,7 +178,7 @@ export default function GetInvolvedPage() {
                   <span className="text-brand-orange">Volunteer Family</span>
                 </h2>
                 <p className="text-gray-600 text-sm leading-relaxed">
-                  To volunteer in Chennai, fill in the short form and our volunteer coordinator will reach out within 2 working days to discuss next steps.
+                  It is a short form. We will reply within 2 working days.
                 </p>
               </div>
 
@@ -237,9 +237,12 @@ export default function GetInvolvedPage() {
                     Application Received!
                   </h4>
                   <p className="text-sm text-gray-600 max-w-sm mx-auto mb-6 leading-relaxed">
-                    Thank you for stepping forward. Our volunteer coordinator will contact you at{' '}
-                    <strong>{form.email}</strong> within 2 working days.
+                    Thank you. We will contact you at <strong>{form.email}</strong> within 2 working days. Want to help today?
                   </p>
+                  <Link href="/donate" className="mb-4 inline-block px-6 py-2.5 rounded-full bg-brand-red text-white text-xs font-bold">
+                    Choose a gift for a child
+                  </Link>
+                  <br />
                   <button
                     onClick={handleReset}
                     className="px-6 py-2.5 rounded-full bg-brand-navy hover:bg-brand-navy/90 text-white text-xs font-bold transition-colors shadow-sm cursor-pointer"
@@ -389,7 +392,7 @@ export default function GetInvolvedPage() {
                       <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <>
-                        <span>Submit Application</span>
+                        <span>Yes, I want to help</span>
                         <FiSend className="w-4 h-4" />
                       </>
                     )}

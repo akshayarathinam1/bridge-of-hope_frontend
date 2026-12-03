@@ -44,7 +44,7 @@ function ShareButton({ title, cause, dark = false }: { title: string; cause: str
 }
 
 /** Blind campaign fundraisers. A card is hidden while its campaign is missing, paused or ended. */
-export default async function Fundraisers() {
+export default async function Fundraisers({ title, intro }: { title?: string; intro?: string } = {}) {
   const [pack, ...statuses] = await Promise.all(
     [BLIND_CAMPAIGN_SLUG, ...FUNDRAISERS.map((f) => f.slug)].map(fetchFundraiserStatus),
   );
@@ -60,9 +60,13 @@ export default async function Fundraisers() {
         <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
           <SectionLabel>Blind Children Campaign</SectionLabel>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-black tracking-tight leading-tight mb-3">
-            Helping <span className="text-brand-orange">blind children</span> {CAMPAIGN_PERIOD}
+            {title ?? (
+              <>
+                Helping <span className="text-brand-orange">blind children</span> {CAMPAIGN_PERIOD}
+              </>
+            )}
           </h2>
-          <p className="text-base sm:text-lg text-gray-600">Choose what to give before the campaign ends.</p>
+          <p className="text-base sm:text-lg text-gray-600">{intro ?? 'Choose what to give before the campaign ends.'}</p>
           <DeadlineNote className="mt-3" />
         </div>
 
@@ -123,12 +127,12 @@ export default async function Fundraisers() {
               className="object-cover -z-20"
             />
             <div className="absolute inset-0 -z-10 bg-brand-navy/80" aria-hidden="true" />
-            <h3 className="text-2xl sm:text-3xl font-extrabold leading-snug mb-2">Full starter pack for one child</h3>
-            <p className="text-sm sm:text-base text-gray-200 mb-6">Cane, Braille kit and check-up together.</p>
+            <h3 className="text-2xl sm:text-3xl font-extrabold leading-snug mb-2">Starter pack: all three tools for one child</h3>
+            <p className="text-sm sm:text-base text-gray-200 mb-6">A cane, a Braille kit and an eye check-up together.</p>
             <EndsLine status={pack} dark />
             <div className="flex items-center justify-center gap-3">
-              <Button href={donateHref(BLIND_CAMPAIGN_SLUG)}>Give a Starter Pack</Button>
-              <ShareButton title="Give a blind child the power to learn" cause={BLIND_CAMPAIGN_SLUG} dark />
+              <Button href={donateHref(BLIND_CAMPAIGN_SLUG)}>Give a starter pack</Button>
+              <ShareButton title="Help a blind child learn by touch" cause={BLIND_CAMPAIGN_SLUG} dark />
             </div>
           </div>
         )}

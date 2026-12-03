@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
   description:
-    "Give a blind child the power to learn: Braille kits, white canes and eye check-ups. See where every rupee goes.",
+    "Help a blind child in Chennai learn by touch: Braille kits, white canes and eye check-ups.",
 };
 
 export default async function RootLayout({

@@ -5,7 +5,7 @@ import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'Volunteer in Chennai',
   description:
-    'Volunteer with Bridge of Hope Foundation, Chennai. Choose an area such as education, share your details and our team will contact you about next steps.',
+    'Volunteer in Chennai with Bridge of Hope Foundation. Join our first handover day for blind children, or offer your skills. The form is short.',
   path: '/get-involved',
 });
 

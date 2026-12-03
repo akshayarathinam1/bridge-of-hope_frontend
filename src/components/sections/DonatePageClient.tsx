@@ -58,7 +58,7 @@ const programs: Cause[] = [
     label: 'Blind Children Campaign',
     icon: FiHeart,
     heading: 'Light up a blind child’s classroom',
-    tagline: 'Give a blind child the power to learn.',
+    tagline: 'Help a blind child learn by touch.',
     description: HERO_SUBLINE,
     programHref: '/programs/blind-children',
     campaignSlug: BLIND_CAMPAIGN_SLUG,
@@ -391,7 +391,7 @@ function DonationForm({
         className="space-y-6"
       >
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-3">Choose an amount</p>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-3">Choose an amount that feels right for you</p>
           <div className="grid grid-cols-2 gap-2.5 mb-3">
             {PRESETS.map((val) => (
               <button
@@ -416,6 +416,7 @@ function DonationForm({
               className="w-full pl-8 pr-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
             />
           </div>
+          <p className="mt-2 text-xs text-gray-600">Every amount goes towards the cause you choose.</p>
           {!custom && giftLabelFor(selected) && (
             <p className="mt-2 text-xs font-semibold text-gray-700">Gives: {giftLabelFor(selected)}</p>
           )}
@@ -424,6 +425,7 @@ function DonationForm({
         <div className="border-t border-gray-100" />
 
         <div className="space-y-4">
+          <p className="text-sm text-gray-700">Want a receipt? Add your name and email, and we will email it once we confirm your payment.</p>
           {[
             { id: 'donor-name', label: 'Full Name', required: true, type: 'text', value: name, setter: setName, placeholder: 'Your full name', autoComplete: 'name' },
             { id: 'donor-email', label: 'Email Address', required: true, type: 'email', value: email, setter: setEmail, placeholder: 'you@example.com', autoComplete: 'email' },
@@ -508,7 +510,7 @@ function DonationForm({
             </span>
           ) : (
             <>
-              <span>{isBankTransferMode ? `Proceed to Pay ${displayAmount} (QR / UPI)` : `Donate ${displayAmount} Now`}</span>
+              <span>Give {displayAmount} for {programName}</span>
               <FiArrowUpRight className="w-4 h-4" />
             </>
           )}
@@ -554,7 +556,7 @@ export default function DonatePageClient() {
       <section className="py-10 bg-gray-50 border-b border-gray-100">
         <div className="container-site">
           <p className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-4 text-center">
-            Choose a cause
+            What would you like to help with?
           </p>
           {/* One tab per cause; a link to a single blind gift highlights the Blind Children tab */}
           <div className="flex flex-wrap justify-center gap-2.5">

@@ -111,38 +111,41 @@ export const FUNDRAISERS: Fundraiser[] = [
   {
     slug: 'blind-new-dresses',
     label: 'New dresses',
-    title: `Gift a new dress ${CAMPAIGN_PERIOD}`,
-    reason: 'We want to give the dresses before the end of December. Your gift today helps a visually impaired child wear something new.',
+    title: 'Give a child something new to wear',
+    reason: 'We want to give the dresses before the end of December.',
     image: SITE_IMAGES.dressHandover,
     imageAlt: 'Smiling schoolgirl in dark glasses receiving a folded pink dress',
-    cta: 'Gift a Dress Now',
+    cta: 'Gift a new dress',
   },
   {
     slug: 'blind-braille-kits',
     giftId: 'braille-kit',
-    label: 'Braille kits',
-    title: 'Help a blind child read and write',
-    reason: 'Without Braille tools, a child depends on others for every lesson. Help us buy a Braille kit for blind students.',
+    label: 'Braille kit',
+    title: 'Help a child read by touch',
+    reason: 'For a child who cannot see print, Braille can open a book, a lesson and a story.',
     image: SITE_IMAGES.heroBraille,
     imageAlt: 'Hands reading a Braille book by touch',
+    cta: 'Help buy a Braille kit',
   },
   {
     slug: 'blind-white-canes',
     giftId: 'cane',
-    label: 'White canes',
-    title: 'Help a blind child walk to school safely',
-    reason: 'Without a cane, the walk to school is harder and less safe. Help us buy a white cane for children who need one.',
+    label: 'White cane',
+    title: 'Help a child find the way',
+    reason: 'A cane finds steps, kerbs and obstacles before the feet do.',
     image: SITE_IMAGES.fundraiserCane,
     imageAlt: 'Person walking along a park path with a white cane',
+    cta: 'Help buy a white cane',
   },
   {
     slug: 'blind-eye-check-ups',
     giftId: 'eye-check-up',
-    label: 'Eye check-ups',
-    title: 'Help find out if a child’s sight can be helped',
+    label: 'Eye check-up',
+    title: 'Help a family get answers',
     reason: 'Some eye problems can be treated if they are found early.',
     image: SITE_IMAGES.fundraiserEyeTest,
     imageAlt: 'Trial frame glasses used for eye tests',
+    cta: 'Help fund an eye check-up',
   },
 ];
 
@@ -159,9 +162,8 @@ export const HERO_SUBLINE =
     : 'A starter pack gives one child all three.');
 
 export const ABOUT_PARAGRAPHS = [
-  ['Bridge of Hope Foundation is an NGO in Chennai. We are a charity in Royapuram, and we are starting with blind children.', TRUST.reason].filter(Boolean).join(' '),
-  'We want you to be able to check us. Every donation we receive and every rupee we spend will be shown on our Updates page, with the bill and a handover photo.',
-  `Our focus ${CAMPAIGN_PERIOD} is blind children, alongside our other programmes.`,
+  ['We are a charity in Royapuram, Chennai, and our first programme is just starting. We are not asking you to trust us because of big numbers. We are asking you to watch us do one thing well: help blind children get the tools they need.', TRUST.reason].filter(Boolean).join(' '),
+  'Our promise: we will show donations, spending and bills on our Updates page. If something is unclear, ask us.',
 ];
 
 const trusteeList = TRUST.trustees.map((t) => `${t.name} (${t.role})`).join(', ');
@@ -172,20 +174,21 @@ export const TRUST_DETAILS = [
   { label: 'Trustees', value: trusteeList },
   { label: 'PAN', value: TRUST.pan },
   { label: '12A / 80G', value: TRUST.taxStatus },
+  { label: 'Office', value: 'No 58/113, 1st Floor, East Madha Church Street, Royapuram, Chennai 600013' },
 ].filter((row) => row.value);
 
 /** Line under the donate buttons. */
 export const DONATION_NOTE = [
-  `Donations go to Bridge of Hope Foundation${TRUST.regNo ? `, Reg. No. ${TRUST.regNo}` : ''}.`,
+  `Donations go to Bridge of Hope Foundation, Royapuram, Chennai${TRUST.regNo ? `, Reg. No. ${TRUST.regNo}` : ''}.`,
   TRUST.taxStatus && `Tax receipt: ${TRUST.taxStatus}.`,
+  'Questions first? WhatsApp +91 98849 35959.',
 ]
   .filter(Boolean)
   .join(' ');
 
-export const TRUST_BOX_TEXT =
-  `We show our books openly. ${
-    TRUST.updateWithinDays ? `Within ${TRUST.updateWithinDays} days of` : 'After'
-  } every purchase or handover, we post the bill and a photo on our Updates page. Ask for updates when you donate and we will send them to you too.`;
+export const TRUST_BOX_TEXT = `Your trust matters as much as your gift. We will post bills and handover photos on our Updates page${
+  TRUST.updateWithinDays ? ` within ${TRUST.updateWithinDays} days of each purchase or handover` : ''
+}. Photos are taken only with consent from the school and guardians. You can also message us with any question.`;
 
 const spendingSplit =
   TRUST.campaignPercent && TRUST.restCovers
@@ -203,16 +206,12 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   { question: 'Can I get a tax receipt?', answer: TRUST.taxStatus },
   {
     question: 'How is my donation used?',
-    answer: `${spendingSplit}We post the bills on our Updates page after each handover.`,
+    answer: `It goes to Bridge of Hope Foundation for the cause you choose. ${spendingSplit}We will post bills on our Updates page after each handover.`,
   },
   {
     question: 'How will I know my gift reached the children?',
     answer:
-      'Ask for updates when you donate. After the handover we send you photos (taken with consent from the school and guardians) and the bills.',
-  },
-  {
-    question: 'Can I visit?',
-    answer: 'Yes. Our office is in Royapuram, Chennai. Join our next handover day, or message us on WhatsApp at +91 98849 35959 to arrange a visit.',
+      'Ask for updates when you donate. After the handover, we will send you photos taken with consent, and the bills.',
   },
   {
     question: 'Want to support as a business?',
@@ -230,19 +229,9 @@ export const BLIND_FAQS: { question: string; answer: string }[] = [
     question: 'Who does this campaign help?',
     answer: 'Visually impaired children. We are starting in Chennai.',
   },
-  {
-    question: 'How can I donate to blind children?',
-    answer: 'Open our Donate page and choose a new dress, a Braille kit, a white cane, an eye check-up or a starter pack. You can also enter your own amount.',
-  },
   { question: 'What is in a Braille kit?', answer: BRAILLE_KIT_CONTENTS },
-  {
-    question: 'What is in a starter pack?',
-    answer: 'A white cane, a Braille kit and an eye check-up for one child.',
-  },
-  {
-    question: 'How can I check how my gift was used?',
-    answer: 'After each handover we post the bills on our Updates page. Ask for updates when you donate and we will send them to you too.',
-  },
+  { question: 'Can I give a small amount?', answer: 'Yes. Choose a listed amount or enter your own.' },
+  { question: 'Can I help without giving money?', answer: 'Yes. Join our first handover day, or share this page with one friend.' },
 ].filter((faq) => faq.answer);
 
 export interface SpendingUpdate {

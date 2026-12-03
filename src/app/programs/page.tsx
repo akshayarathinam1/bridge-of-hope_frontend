@@ -15,9 +15,9 @@ import JsonLd from '@/components/JsonLd';
 import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'NGO in Chennai: Our Programmes',
+  title: 'NGO Programmes in Chennai',
   description:
-    'We are starting with blind children in Chennai. We also want to help with education, orphan care, elderly care, medical help and social service.',
+    'See our NGO programmes in Chennai. Blind children come first. Elder care, education, orphan care, medical help and social service are our next plans.',
   path: '/programs',
 });
 
@@ -28,7 +28,7 @@ export const revalidate = 60;
 const BLIND_PROGRAM: ProgramListItem = {
   slug: 'blind-children',
   name: 'Blind Children',
-  tagline: 'New dresses, Braille kits, white canes and eye check-ups. This is our first programme, starting in Chennai.',
+  tagline: 'Braille kits, white canes, eye check-ups and new dresses.',
   cover_image: SITE_IMAGES.primaryClass,
   icon: 'FiHeart',
   is_active: true,
@@ -50,7 +50,7 @@ export default async function ProgramsPage() {
       {/* ── PAGE HEADER ─────────────────────────────────────────────────── */}
       <PageHeader
         title="Our programmes"
-        subtitle={`We are an NGO in Chennai. Our focus ${CAMPAIGN_PERIOD}: blind children.`}
+        subtitle={`Our focus ${CAMPAIGN_PERIOD}: blind children.`}
         breadcrumb="Programmes"
       />
 
@@ -62,11 +62,11 @@ export default async function ProgramsPage() {
           <div className="max-w-2xl mx-auto text-center mb-16 sm:mb-20">
             <SectionLabel>Our Programmes</SectionLabel>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-brand-black mt-3 mb-5 leading-tight">
-              Care for People.{' '}
-              <span className="text-brand-orange">Hope for Tomorrow.</span>
+              Starting now,{' '}
+              <span className="text-brand-orange">and planned next</span>
             </h2>
             <p className="text-gray-500 text-base sm:text-lg leading-relaxed">
-              We are starting with blind children. Next, we want to help with elder care, orphan care, education, medical help and social service.
+              We would rather do one thing properly than promise six. Blind children come first. The other five are our plans.
             </p>
           </div>
 
@@ -79,7 +79,7 @@ export default async function ProgramsPage() {
               href="/donate"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-brand-red text-white font-bold text-sm shadow-lg hover:bg-brand-red-dark hover:-translate-y-0.5 transition-all duration-200"
             >
-              <span>Support a Programme</span>
+              <span>Support blind children</span>
               <FiArrowUpRight className="w-5 h-5" />
             </Link>
           </div>
@@ -88,7 +88,7 @@ export default async function ProgramsPage() {
 
       {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
       <PageInfo page="programs" className="bg-gray-50" />
-      <CtaBanner />
+      <CtaBanner title="Help us get the first one right." label="Support blind children" />
     </main>
   );
 }

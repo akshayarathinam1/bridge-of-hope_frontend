@@ -86,6 +86,14 @@ export async function fetchProgramList(): Promise<ProgramListItem[]> {
   return FALLBACK_PROGRAM_LINKS;
 }
 
+export interface ProgramAction {
+  label: string;
+  href: string;
+}
+
+const tellMe = (topic: string) =>
+  `https://wa.me/919884935959?text=${encodeURIComponent(`Please tell me when your ${topic} programme starts.`)}`;
+
 /**
  * Page design text the dashboard can't edit yet (the Program model has no fields for it).
  * Name, tagline, description, cover photo and stats come from the dashboard.
@@ -103,7 +111,11 @@ export interface ProgramExtras {
   metaDescription?: string;
   /** First paragraph, above the dashboard description. Says what is planned and whether it has started. */
   plan?: string;
-  donateLabel: string;
+  /** Main heading on the page, when it differs from the search title. */
+  pageHeading?: string;
+  /** Main button, and an optional second one. */
+  primary: ProgramAction;
+  secondary?: ProgramAction;
   cta: { lead: string; highlight: string; text: string };
 }
 
@@ -116,16 +128,18 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
     ],
     image: SITE_IMAGES.educationClassroom,
     imageAlt: 'Teacher reading with schoolchildren in a classroom',
-    summary: 'We want to help children with school supplies and a chance to learn.',
+    summary: 'We want to help children with school books and supplies.',
     heading: 'Help Children Study in Chennai',
+    pageHeading: 'Help children study in Chennai',
     metaDescription:
-      'We plan to support child education in Chennai with school books and supplies. This programme has not started yet. Read what we want to do.',
-    plan: 'We plan to support child education in Chennai. We want to help children with school books and other supplies. This programme has not started yet, because we are starting with blind children.',
-    donateLabel: 'Support Education',
+      'We plan to support child education in Chennai with school books and supplies. This has not started yet. See how you can help blind children learn now.',
+    plan: "A school book can be the start of a child's favourite subject. We plan to help children with school books and supplies. This programme has not started yet, because we are starting with blind children.",
+    primary: { label: 'Help buy a Braille kit', href: '/donate?cause=blind-braille-kits' },
+    secondary: { label: 'Tell me when this starts', href: tellMe('education') },
     cta: {
-      lead: 'Be a Part of',
-      highlight: 'Their Future',
-      text: 'Your support can help create opportunities for children to learn, grow, and succeed.',
+      lead: 'You can help a child',
+      highlight: 'learn today.',
+      text: 'A Braille kit helps a blind child read and write by touch.',
     },
   },
   'child-orphan-care': {
@@ -136,16 +150,18 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
     ],
     image: SITE_IMAGES.orphanageMeal,
     imageAlt: 'Volunteer serving a meal to children sitting together at a shelter',
-    summary: 'We want to help with orphan care and daily needs for children.',
+    summary: 'We want to help with daily needs and care.',
     heading: 'Help Orphan Children in Chennai',
+    pageHeading: 'Help orphan children in Chennai',
     metaDescription:
-      'We want to help orphan children in Chennai with daily needs and care. This programme has not started yet. Read what we plan to do.',
-    plan: 'We also want to be a child care charity that helps orphan children in Chennai with daily needs and care. This programme has not started yet, because we are starting with blind children.',
-    donateLabel: 'Support Child and Orphan Care',
+      'We want to help orphan children in Chennai with daily needs and care. This has not started yet. See the plan and how you can help a child now.',
+    plan: 'Every child should feel safe and cared for. We want to help orphan children with daily needs. This programme has not started yet, because we are starting with blind children. We want to do it carefully, with the right permissions and partners.',
+    primary: { label: 'Choose a gift', href: '/donate' },
+    secondary: { label: 'Tell me when this starts', href: tellMe('child and orphan care') },
     cta: {
-      lead: 'Together, We Can',
-      highlight: 'Make a Difference',
-      text: 'Your kindness can help children feel cared for and supported as they grow.',
+      lead: 'You can help a child',
+      highlight: 'today.',
+      text: 'Choose a gift for a visually impaired child.',
     },
   },
   'elderly-care': {
@@ -156,16 +172,18 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
     ],
     image: SITE_IMAGES.elderlyCare,
     imageAlt: 'Bridge of Hope volunteer sharing a smile with an elderly woman',
-    summary: 'We want to offer elder care, with company and daily support.',
+    summary: 'We want to offer company and daily support.',
     heading: 'Help Elderly People in Chennai',
+    pageHeading: 'Help elderly people in Chennai',
     metaDescription:
-      'We want to help elderly people in Chennai with company and daily support. This programme has not started yet. Read our plans for senior citizens.',
-    plan: 'We want to help elderly people in Chennai. Our plan as an elderly care NGO is to give senior citizens company, comfort and daily support. This programme has not started yet, because we are starting with blind children.',
-    donateLabel: 'Support Elderly Care',
+      'We want to help elderly people in Chennai with company and daily support. This has not started yet. Read the plan and tell us if you want to help.',
+    plan: 'Sometimes the kindest gift is someone to talk to. We want to offer senior citizens company, comfort and daily support. This programme has not started yet, because we are starting with blind children.',
+    primary: { label: 'I want to help elders', href: `https://wa.me/919884935959?text=${encodeURIComponent('I want to help elders.')}` },
+    secondary: { label: 'Help a blind child now', href: '/donate' },
     cta: {
-      lead: 'Let Care',
-      highlight: 'Make a Difference',
-      text: 'Your support can help bring comfort and hope to older adults who need it.',
+      lead: 'You can do one thing',
+      highlight: 'today.',
+      text: 'Call an older person you care about. Then, if you would like to help us, tell us you are interested.',
     },
   },
   'medical-support': {
@@ -176,16 +194,17 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
     ],
     image: SITE_IMAGES.medicalCheckup,
     imageAlt: 'Doctor checking an elderly woman’s blood pressure',
-    summary: 'We want to offer medical help to people and families who need it.',
+    summary: 'We want to help families with needs such as medicines.',
     heading: 'Medical Help Plans in Chennai',
+    pageHeading: 'Medical help in Chennai: our plan',
     metaDescription:
-      'We want to offer medical help for poor families in Chennai, such as help with medicines. This programme has not started yet. Read what we plan to do.',
-    plan: 'We want to offer medical help for poor families in Chennai, such as help with medicines. This programme has not started yet, because we are starting with blind children.',
-    donateLabel: 'Support Medical Care',
+      'We want to offer medical help for poor families in Chennai. This has not started yet. Read our plan, or help fund eye check-ups for children now.',
+    plan: 'Illness is hard enough without worrying about the cost. We want to help poor families in Chennai with needs such as medicines. This programme has not started yet, so we cannot offer medical help today. In an emergency, call 108.',
+    primary: { label: 'Help fund an eye check-up', href: '/donate?cause=blind-eye-check-ups' },
     cta: {
-      lead: 'Help Make Healthcare',
-      highlight: 'More Accessible',
-      text: 'Your contribution can help people facing medical challenges receive the support they need.',
+      lead: 'You can help with one health need',
+      highlight: 'now.',
+      text: 'Help fund an eye check-up for a child.',
     },
   },
   'social-services': {
@@ -196,16 +215,18 @@ export const PROGRAM_EXTRAS: Record<string, ProgramExtras> = {
     ],
     image: SITE_IMAGES.socialOutreach,
     imageAlt: 'Volunteer meeting with women and children during a community outreach visit',
-    summary: 'We want to help people and families going through hard times.',
+    summary: 'We want to stand with families going through hard times.',
     heading: 'Help Families in Need in Chennai',
+    pageHeading: 'Help families in need in Chennai',
     metaDescription:
-      'We plan to do social service in Chennai and help families in need through community support. This programme has not started yet. Read what we want to do.',
-    plan: 'We plan to do social service in Chennai and help families in need. This programme has not started yet, because we are starting with blind children.',
-    donateLabel: 'Support Our Mission',
+      'We plan to do social service in Chennai for families in need. This has not started yet. Read the plan, or help blind children in Chennai today.',
+    plan: 'Anyone can have a hard month. We plan to do social service in Chennai and stand with families who need support. This programme has not started yet, because we are starting with blind children.',
+    primary: { label: 'Choose a gift', href: '/donate' },
+    secondary: { label: 'Volunteer with us', href: '/get-involved' },
     cta: {
-      lead: 'Be the Reason',
-      highlight: 'Someone Smiles',
-      text: 'Together, we can turn compassion into action and make a meaningful difference.',
+      lead: 'Start with',
+      highlight: 'one child.',
+      text: 'Your gift can help with a tool for learning or walking.',
     },
   },
 };
@@ -227,7 +248,7 @@ export const DEFAULT_PROGRAM_EXTRAS: ProgramExtras = {
   focusAreas: [],
   image: SITE_IMAGES.childrenSmiling,
   imageAlt: '',
-  donateLabel: 'Donate Now',
+  primary: { label: 'Donate Now', href: '/donate' },
   cta: {
     lead: 'Together, We Can',
     highlight: 'Make a Difference',

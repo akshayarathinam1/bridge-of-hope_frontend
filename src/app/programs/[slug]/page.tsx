@@ -15,7 +15,6 @@ import {
   FALLBACK_PROGRAM_LINKS,
   PROGRAM_EXTRAS,
   PROGRAM_REVALIDATE,
-  donateHrefFor,
   fetchProgramList,
   programImage,
 } from '@/lib/programs';
@@ -82,7 +81,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
 
   const extras = PROGRAM_EXTRAS[program.slug] ?? DEFAULT_PROGRAM_EXTRAS;
   const photo = programImage(program.slug, program.cover_image);
-  const donateHref = donateHrefFor(program.slug);
+  const { primary, secondary } = extras;
   const [lead, highlight] = splitHeadline(program.tagline || program.name);
   const stats = program.stats ?? [];
 
@@ -96,7 +95,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
       />
 
       {/* ── PAGE HEADER ─────────────────────────────────────────────── */}
-      <PageHeader title={extras.heading ?? program.name} subtitle={program.tagline} breadcrumb={program.name} />
+      <PageHeader title={extras.pageHeading ?? program.name} subtitle={program.tagline} breadcrumb={program.name} />
 
       {/* ── HERO SPLIT ──────────────────────────────────────────────── */}
       <section className="py-20 sm:py-28 bg-white">
@@ -125,7 +124,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
               {extras.plan && (
                 <p className="text-gray-700 text-base sm:text-lg leading-relaxed mb-5">{extras.plan}</p>
               )}
-              {program.description && (
+              {!extras.plan && program.description && (
                 <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-10 whitespace-pre-line">
                   {program.description}
                 </p>
@@ -135,7 +134,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
               {extras.focusAreas.length > 0 && (
                 <div className="mb-10">
                   <h3 className="text-xs uppercase tracking-widest font-extrabold text-gray-400 mb-5">
-                    Our Focus
+                    What we plan to focus on
                   </h3>
                   <ul className="space-y-4">
                     {extras.focusAreas.map((label, i) => (
@@ -165,10 +164,17 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
                 </div>
               )}
 
-              <Button href={donateHref} size="lg">
-                <span>{extras.donateLabel}</span>
-                <FiArrowUpRight className="w-5 h-5" />
-              </Button>
+              <div className="flex flex-wrap items-center gap-4">
+                <Button href={primary.href} size="lg">
+                  <span>{primary.label}</span>
+                  <FiArrowUpRight className="w-5 h-5" />
+                </Button>
+                {secondary && (
+                  <Button href={secondary.href} variant="outline" size="lg">
+                    <span>{secondary.label}</span>
+                  </Button>
+                )}
+              </div>
             </div>
 
             {/* Right — Image */}
@@ -215,10 +221,15 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
               {extras.cta.text}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <Button href={donateHref} size="lg">
-                <span>{extras.donateLabel}</span>
+              <Button href={primary.href} size="lg">
+                <span>{primary.label}</span>
                 <FiArrowUpRight className="w-5 h-5" />
               </Button>
+              {secondary && (
+                <Button href={secondary.href} variant="outline" size="lg">
+                  <span>{secondary.label}</span>
+                </Button>
+              )}
               <Button href="/programs" variant="outline" size="lg">
                 <span>View All Programmes</span>
                 <FiArrowUpRight className="w-5 h-5" />

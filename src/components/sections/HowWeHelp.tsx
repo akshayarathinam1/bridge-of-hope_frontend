@@ -3,7 +3,6 @@ import Link from 'next/link';
 import SectionLabel from '@/components/ui/SectionLabel';
 import { DeadlineNote } from '@/components/CampaignDeadline';
 import Button from '@/components/ui/Button';
-import { CAMPAIGN_PERIOD } from '@/lib/campaign';
 import { SITE_IMAGES } from '@/lib/images';
 import { BLIND_PAGE_HREF, INITIATIVE_LINKS } from '@/lib/initiatives';
 
@@ -16,10 +15,10 @@ export default function HowWeHelp() {
           <div>
             <SectionLabel>How We Help</SectionLabel>
             <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-brand-black tracking-tight leading-tight mt-1 mb-4">
-              Our focus {CAMPAIGN_PERIOD}: <span className="text-brand-orange">blind children.</span>
+              Where we <span className="text-brand-orange">go next</span>
             </h2>
             <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-xl">
-              We are starting in Chennai, with visually impaired children first. We also support elder care, education, medical care and social service.
+              We are starting with blind children. Our plans after that are elder care, education, orphan care, medical help and social service.
             </p>
             <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
               {INITIATIVE_LINKS.filter((item) => item.href !== BLIND_PAGE_HREF).map((item) => (
@@ -34,7 +33,10 @@ export default function HowWeHelp() {
                 </li>
               ))}
             </ul>
-            <DeadlineNote className="mt-5" />
+            <Button href="/programs" variant="outline" className="mt-5 w-full sm:w-auto">
+              Read our plans
+            </Button>
+            <DeadlineNote className="mt-5 flex" />
           </div>
 
           <article className="rounded-3xl overflow-hidden bg-white border border-gray-200 shadow-lg">
@@ -56,7 +58,7 @@ export default function HowWeHelp() {
                 New dresses, Braille kits, white canes and eye check-ups for blind children.
               </p>
               <Button href="/donate" className="w-full sm:w-auto">
-                Give a Starter Pack
+                Give a starter pack
               </Button>
             </div>
           </article>

@@ -15,7 +15,7 @@ export default function UpdatesConsent({
         className="mt-0.5 w-5 h-5 shrink-0 accent-[#222A59] cursor-pointer"
       />
       <span className="text-sm text-gray-700 leading-snug">
-        Send me updates on how my donation is used, by email or WhatsApp. <span className="text-gray-500">(optional)</span>
+        Send me updates about this campaign, by email or WhatsApp. <span className="text-gray-500">(optional)</span>
       </span>
     </label>
   );

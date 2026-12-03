@@ -57,7 +57,19 @@ function HandsHeartIcon({ className = "w-14 h-14" }: { className?: string }) {
   );
 }
 
-export default function CtaBanner() {
+interface CtaBannerProps {
+  title?: string;
+  text?: string;
+  label?: string;
+  href?: string;
+}
+
+export default function CtaBanner({
+  title = 'Help a blind child learn by touch.',
+  text,
+  label = 'Donate Now',
+  href = '/donate',
+}: CtaBannerProps) {
   return (
     <section className="relative w-full overflow-hidden bg-[#222A59]">
       <div className="grid grid-cols-1 lg:grid-cols-3 min-h-0">
@@ -173,15 +185,16 @@ export default function CtaBanner() {
             </div>
 
             <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mb-6 leading-tight tracking-tight">
-              Give a blind child the power to learn.
+              {title}
             </h3>
+            {text && <p className="-mt-3 mb-5 text-sm sm:text-base text-white">{text}</p>}
             <DeadlineNote dark className="-mt-2 mb-5" />
 
             <Link
-              href="/donate"
+              href={href}
               className="group/btn relative overflow-hidden inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-white hover:bg-brand-black text-brand-red hover:text-white text-sm font-extrabold shadow-[0_4px_20px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.4)] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-brand-red/20 before:to-transparent before:-translate-x-full hover:before:translate-x-full before:transition-transform before:duration-700 before:ease-in-out before:pointer-events-none"
             >
-              <span>Donate Now</span>
+              <span>{label}</span>
               <FiArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
             </Link>
           </div>

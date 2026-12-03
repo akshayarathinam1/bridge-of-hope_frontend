@@ -10,7 +10,7 @@ import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'Help Blind Children in Chennai',
   description:
-    'Help blind children with new dresses, Braille kits, white canes and eye check-ups. Choose a fundraiser and see where every rupee goes.',
+    'Help blind children in Chennai with a Braille kit, white cane, eye check-up or new dress. Pick one gift. Our December campaign ends on 31 December 2026.',
   path: '/programs/blind-children',
 });
 
@@ -31,8 +31,15 @@ export default function BlindChildrenPage() {
         subtitle={`Donate to blind children: a new dress, Braille kit, white cane or eye check-up. Our focus ${CAMPAIGN_PERIOD}: visually impaired children.`}
         breadcrumb="Blind Children"
       />
+      <section className="pt-14 sm:pt-20 bg-white">
+        <div className="container-site max-w-3xl space-y-4 text-base sm:text-lg text-gray-700 leading-relaxed">
+          <p>Imagine opening a school book and finding every page blank. For a child who cannot see print, an ordinary book can feel like that. Braille changes it. The page is still there, and now the child can read it by touch.</p>
+          <p>Blind children have the same curiosity and dreams as any child. What can be missing is the right tool. That is the part you can help with.</p>
+        </div>
+      </section>
       <Fundraisers />
       <PageInfo page="blind-children" />
+      <PageInfo page="blind-steps" className="bg-white" />
       {/* Plain text, not an accordion, so every answer is in the page for search engines. */}
       <section className="py-14 sm:py-20 bg-gray-50 border-t border-gray-100">
         <div className="container-site">
@@ -47,7 +54,7 @@ export default function BlindChildrenPage() {
           </dl>
         </div>
       </section>
-      <CtaBanner />
+      <CtaBanner title="One cane. One kit. One child." text="Choose what you would like to help with today. The campaign ends on 31 December 2026." label="Help a child now" />
     </main>
   );
 }

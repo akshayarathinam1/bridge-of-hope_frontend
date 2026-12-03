@@ -9,9 +9,9 @@ import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
 /* The canonical has no ?cause=, so the pre-selected versions count as this one page. */
 export const metadata = pageMetadata({
-  title: 'Donate to Help Blind Children',
+  title: 'Donate for Blind Children Online',
   description:
-    'Donate online by UPI to help blind children. Choose a Braille kit, white cane or eye check-up, or your own amount, and see where every rupee goes.',
+    'Donate for blind children online. Choose a Braille kit, white cane, eye check-up, new dress or starter pack, or enter your own amount. Give today.',
   path: '/donate',
 });
 
@@ -29,7 +29,7 @@ export default async function DonatePage({ searchParams }: PageProps<'/donate'>)
         subtitle={
           otherCause
             ? `Our focus ${CAMPAIGN_PERIOD}: blind children.`
-            : `Donate online for a Braille kit, white cane or eye check-up. Our focus ${CAMPAIGN_PERIOD}: blind children.`
+            : 'You are a few steps from helping. Choose a cause, choose an amount, and pay.'
         }
         breadcrumb="Donate"
       />

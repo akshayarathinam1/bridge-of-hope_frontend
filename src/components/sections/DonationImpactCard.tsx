@@ -660,7 +660,7 @@ export default function DonationImpactCard() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-brand-black/95 via-brand-black/60 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6 text-white">
-              <h3 className="text-xl sm:text-2xl font-extrabold leading-snug mb-2">See where every rupee goes</h3>
+              <h3 className="text-xl sm:text-2xl font-extrabold leading-snug mb-2">You should be able to check us</h3>
               <p className="text-sm leading-relaxed text-white/95 mb-3">{TRUST_BOX_TEXT}</p>
               <Link href="/updates" className="text-sm font-bold underline underline-offset-4">
                 Open the Updates page

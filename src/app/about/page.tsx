@@ -6,7 +6,7 @@ import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'About Our Chennai NGO',
   description:
-    'Bridge of Hope Foundation is based in Royapuram, Chennai. Read our story, mission and values, and our promise that you can see where every rupee goes.',
+    'Meet Bridge of Hope Foundation, an NGO in Royapuram, Chennai. We are starting with blind children, and we want you to see how donations are used.',
   path: '/about',
 });
 

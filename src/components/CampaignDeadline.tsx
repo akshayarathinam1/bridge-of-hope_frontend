@@ -22,6 +22,9 @@ export function CampaignDeadlineProvider({ value, children }: { value: Deadline 
   return <DeadlineContext.Provider value={value}>{children}</DeadlineContext.Provider>;
 }
 
+/** The campaign end date for text that needs it, or null once the campaign has ended. */
+export const useDeadline = () => useContext(DeadlineContext);
+
 const daysText = (days: number) => (days === 1 ? 'Last day' : `${days} days left`);
 
 /** Small countdown line placed near donate buttons. */

@@ -83,8 +83,8 @@ export default function ContactPage() {
           1. PAGE HEADER
       ───────────────────────────────────────────────────────────────────── */}
       <PageHeader
-        title="Contact Us"
-        subtitle="Have a question, feedback, or want to get in touch? Send us a message and our team will get back to you within 2 working days."
+        title="Contact us"
+        subtitle="Not sure yet? Ask us first. Good questions help us do better. You can ask how money is used or how to help as a business."
         breadcrumb="Contact"
       />
 
@@ -109,10 +109,7 @@ export default function ContactPage() {
                   <span className="text-brand-orange">Hear From You</span>
                 </h2>
                 <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                  Bridge of Hope Foundation is a charity in Royapuram. To visit us in Chennai, message us first on WhatsApp.
-                </p>
-                <p className="text-gray-600 text-sm sm:text-base leading-relaxed mt-3">
-                  Whether you have questions about our initiatives, want to support our programmes, or need assistance, our team is always here to help.
+                  Bridge of Hope Foundation is a charity in Royapuram, Chennai. Message, call or email us.
                 </p>
               </div>
 
@@ -186,7 +183,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-gray-900 mb-1">
-                      Registered Office
+                      Address
                     </h3>
                     <p className="text-sm text-gray-700 leading-snug">
                       No 58/113, 1st Floor, East Madha Church Street,
@@ -404,7 +401,7 @@ export default function ContactPage() {
                       <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <>
-                        <span>Send Message</span>
+                        <span>Send my question</span>
                         <FiSend className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-0.5 transition-transform" />
                       </>
                     )}
@@ -420,7 +417,7 @@ export default function ContactPage() {
           3. CTA BANNER
       ───────────────────────────────────────────────────────────────────── */}
       <PageInfo page="contact" className="bg-gray-50" />
-      <CtaBanner />
+      <CtaBanner title="Ready to help?" label="Choose a gift for a child" />
     </main>
   );
 }
