@@ -3,11 +3,12 @@ import CtaBanner from '@/components/sections/CtaBanner';
 import { apiFetch } from '@/lib/api';
 import type { Paginated, GalleryImage, GalleryCategory } from '@/types/api';
 import GalleryClient from './_components/GalleryClient';
+import InstagramSection from './_components/InstagramSection';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   title: 'Photo Gallery',
-  description: 'Photos from the work of Bridge of Hope Foundation, Chennai.',
+  description: 'Photos and Instagram posts from Bridge of Hope Foundation, Chennai.',
   path: '/gallery',
 });
 
@@ -23,22 +24,27 @@ export default async function GalleryPage() {
     ]);
     if (Array.isArray(catData)) categories = catData;
     if (imgData?.results) initialImages = imgData.results;
-  } catch { /* use empty arrays — client will show empty state */ }
+  } catch { /* use empty arrays — only the Instagram posts are shown */ }
 
   return (
     <main className="min-h-screen bg-white text-brand-black">
       {/* ── PAGE HEADER ─────────────────────────────────────────────────── */}
       <PageHeader
         title="Our Gallery"
-        subtitle="Photos from our work."
+        subtitle={initialImages.length > 0 ? 'Photos from our work.' : 'Posts from our Instagram page.'}
         breadcrumb="Gallery"
       />
 
       {/* ── GALLERY (client for filter + lightbox interactivity) ─────── */}
-      <GalleryClient
-        initialImages={initialImages}
-        categories={categories}
-      />
+      {initialImages.length > 0 && (
+        <GalleryClient
+          initialImages={initialImages}
+          categories={categories}
+        />
+      )}
+
+      {/* ── INSTAGRAM POSTS ─────────────────────────────────────────────── */}
+      <InstagramSection />
 
       {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
       <CtaBanner />

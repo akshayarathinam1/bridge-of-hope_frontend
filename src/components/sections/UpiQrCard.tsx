@@ -202,14 +202,14 @@ export default function UpiQrCard({
                 key={app.id}
                 href={app.href}
                 onClick={() => handleUpiLaunch(false)}
-                className="min-h-[44px] inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-2 py-2 hover:border-[#222A59] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#222A59]"
+                className="min-h-[44px] inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-1 py-2 hover:border-[#222A59] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#222A59]"
               >
                 <Image
                   src={APP_LOGOS[app.id].src}
                   alt={app.label}
                   width={APP_LOGOS[app.id].width}
                   height={APP_LOGOS[app.id].height}
-                  className={`w-auto max-w-full ${APP_LOGOS[app.id].className}`}
+                  className={`w-auto max-w-full object-contain ${APP_LOGOS[app.id].className}`}
                 />
               </a>
             ))}

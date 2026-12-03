@@ -63,6 +63,11 @@ PhonePe and Paytm; use them only to show which payment options are accepted, and
 | payments/phonepe.svg | https://commons.wikimedia.org/wiki/File:PhonePe_Logo.svg |
 | payments/paytm.svg | https://commons.wikimedia.org/wiki/File:Paytm_Logo_(standalone).svg |
 
+## Instagram posts
+
+Copied on 3 Dec 2026 from the foundation's own page, https://www.instagram.com/bridge.ofhope.foundation/.
+Each file in `instagram/` is named after its post. They are designed posters, not photos of our work.
+
 ## Source to be confirmed
 
 Confirm the licence and consent before publishing.

@@ -11,6 +11,7 @@ import { FaWhatsapp, FaXTwitter } from "react-icons/fa6";
 import { apiFetch } from "@/lib/api";
 import { INITIATIVES_HREF, INITIATIVE_LINKS } from "@/lib/initiatives";
 import { TRUST } from "@/lib/campaign";
+import { POLICIES, policiesVisible } from "@/lib/policies";
 import type { SiteInfo } from "@/types/api";
 
 const quickLinks = [
@@ -107,7 +108,7 @@ export default async function Footer() {
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="w-9 h-9 flex items-center justify-center rounded-full bg-white text-brand-black hover:bg-brand-red hover:text-white shadow-md border border-white/40 transition-all duration-200"
+                  className="w-11 h-11 md:w-9 md:h-9 flex items-center justify-center rounded-full bg-white text-brand-black hover:bg-brand-red hover:text-white shadow-md border border-white/40 transition-all duration-200"
                 >
                   <Icon className="w-4 h-4" aria-hidden="true" />
                 </a>
@@ -121,12 +122,12 @@ export default async function Footer() {
               <span className="w-1.5 h-3 rounded-full bg-white/90" />
               Quick Links
             </h3>
-            <ul className="space-y-3">
+            <ul className="-my-3 md:-my-1.5">
               {quickLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-white/80 hover:text-white transition-colors duration-200 flex items-center gap-2 group"
+                    className="text-sm text-white/80 hover:text-white transition-colors duration-200 py-3 md:py-1.5 flex items-center gap-2 group"
                   >
                     <span className="block w-1.5 h-1.5 rounded-full bg-brand-red opacity-0 group-hover:opacity-100 transition-opacity" />
                     {link.label}
@@ -142,12 +143,12 @@ export default async function Footer() {
               <span className="w-1.5 h-3 rounded-full bg-white/90" />
               Initiatives
             </h3>
-            <ul className="space-y-3">
+            <ul className="-my-3 md:-my-1.5">
               {INITIATIVE_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-white/80 hover:text-white transition-colors duration-200 flex items-center gap-2 group"
+                    className="text-sm text-white/80 hover:text-white transition-colors duration-200 py-3 md:py-1.5 flex items-center gap-2 group"
                   >
                     <span className="block w-1.5 h-1.5 rounded-full bg-brand-red opacity-0 group-hover:opacity-100 transition-opacity" />
                     {link.label}
@@ -218,7 +219,16 @@ export default async function Footer() {
 
       {/* Bottom Bar with white tint */}
       <div className="border-t border-white/20 bg-white/5 backdrop-blur-sm">
-        <div className="container-site py-5 flex items-center justify-center text-center">
+        <div className="container-site py-5 flex flex-col items-center justify-center text-center">
+          {policiesVisible && (
+            <nav aria-label="Policies" className="mb-2 text-xs text-white/75">
+              {POLICIES.map((p) => (
+                <Link key={p.slug} href={`/${p.slug}`} className="inline-block px-2 py-3 md:py-1.5 hover:text-white underline underline-offset-2">
+                  {p.title}
+                </Link>
+              ))}
+            </nav>
+          )}
           <p className="text-xs text-white/75">
             &copy; {new Date().getFullYear()} {siteInfo.name}. All rights reserved. Some photos on this site are for illustration.
           </p>

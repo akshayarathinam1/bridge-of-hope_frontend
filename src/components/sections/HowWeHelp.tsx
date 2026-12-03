@@ -41,7 +41,7 @@ export default function HowWeHelp() {
             <div className="relative h-52 sm:h-64">
               <Image
                 src={SITE_IMAGES.primaryClass}
-                alt=""
+                alt="Smiling schoolgirl writing in a notebook in a classroom"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"

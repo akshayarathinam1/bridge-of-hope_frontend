@@ -10,8 +10,8 @@ import { SITE_IMAGES } from '@/lib/images';
 /** Campaign slug in the backend (created by its seed_campaigns command). */
 export const BLIND_CAMPAIGN_SLUG = 'blind-children';
 
-/** When the campaign runs, as shown across the site. Update it when the month ends. */
-export const CAMPAIGN_PERIOD = 'this month';
+/** When the campaign runs, as shown across the site. Use a date, not "this month", and update it when the campaign changes. */
+export const CAMPAIGN_PERIOD = 'in December 2026';
 
 export interface Trustee {
   name: string;
@@ -100,6 +100,8 @@ export interface Fundraiser {
   title: string;
   reason: string;
   image: string;
+  /** What the photo shows, for screen readers and image search. Don't present placeholder photos as our own work. */
+  imageAlt: string;
   /** Button text; 'Donate' when left out. */
   cta?: string;
 }
@@ -110,8 +112,9 @@ export const FUNDRAISERS: Fundraiser[] = [
     slug: 'blind-new-dresses',
     label: 'New dresses',
     title: `Gift a new dress ${CAMPAIGN_PERIOD}`,
-    reason: 'We want to give the dresses before the month ends. Your gift today helps a visually impaired child wear something new.',
+    reason: 'We want to give the dresses before the end of December. Your gift today helps a visually impaired child wear something new.',
     image: SITE_IMAGES.dressHandover,
+    imageAlt: 'Smiling schoolgirl in dark glasses receiving a folded pink dress',
     cta: 'Gift a Dress Now',
   },
   {
@@ -121,6 +124,7 @@ export const FUNDRAISERS: Fundraiser[] = [
     title: 'Help a blind child read and write',
     reason: 'Without Braille tools, a child depends on others for every lesson.',
     image: SITE_IMAGES.heroBraille,
+    imageAlt: 'Hands reading a Braille book by touch',
   },
   {
     slug: 'blind-white-canes',
@@ -129,6 +133,7 @@ export const FUNDRAISERS: Fundraiser[] = [
     title: 'Help a blind child walk to school safely',
     reason: 'Without a cane, the walk to school is harder and less safe.',
     image: SITE_IMAGES.fundraiserCane,
+    imageAlt: 'Person walking along a park path with a white cane',
   },
   {
     slug: 'blind-eye-check-ups',
@@ -137,6 +142,7 @@ export const FUNDRAISERS: Fundraiser[] = [
     title: 'Help find out if a child’s sight can be helped',
     reason: 'Some eye problems can be treated if they are found early.',
     image: SITE_IMAGES.fundraiserEyeTest,
+    imageAlt: 'Trial frame glasses used for eye tests',
   },
 ];
 
@@ -179,7 +185,7 @@ export const DONATION_NOTE = [
 export const TRUST_BOX_TEXT =
   `We show our books openly. ${
     TRUST.updateWithinDays ? `Within ${TRUST.updateWithinDays} days of` : 'After'
-  } every purchase or handover, we post the bill and a photo on our Updates page. You will also get an update on WhatsApp.`;
+  } every purchase or handover, we post the bill and a photo on our Updates page. Ask for updates when you donate and we will send them to you too.`;
 
 const spendingSplit =
   TRUST.campaignPercent && TRUST.restCovers
@@ -202,7 +208,7 @@ export const SITE_FAQS: { question: string; answer: string }[] = [
   {
     question: 'How will I know my gift reached the children?',
     answer:
-      'You get a WhatsApp update after the handover, with photos (taken with consent from the school and guardians) and the bills.',
+      'Ask for updates when you donate. After the handover we send you photos (taken with consent from the school and guardians) and the bills.',
   },
   {
     question: 'Can I visit?',

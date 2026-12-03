@@ -83,7 +83,7 @@ export default function ContactPage() {
       ───────────────────────────────────────────────────────────────────── */}
       <PageHeader
         title="Contact Us"
-        subtitle="Have a question, feedback, or want to get in touch? Send us a message and our team will get back to you promptly."
+        subtitle="Have a question, feedback, or want to get in touch? Send us a message and our team will get back to you within 2 working days."
         breadcrumb="Contact"
       />
 
@@ -267,7 +267,7 @@ export default function ContactPage() {
                   Send Us A Message
                 </h3>
                 <p className="text-gray-600 text-sm">
-                  Please fill in the form below and we will respond as soon as possible.
+                  Please fill in the form below and we will reply within 2 working days.
                 </p>
               </div>
 
@@ -284,7 +284,7 @@ export default function ContactPage() {
                     Message Sent Successfully!
                   </h4>
                   <p className="text-sm text-brand-navy/80 max-w-md mx-auto mb-6 leading-relaxed">
-                    Thank you for reaching out. Our team has received your message and will get back to you within 24 hours.
+                    Thank you for reaching out. Our team has received your message and will get back to you within 2 working days.
                   </p>
                   <button
                     onClick={handleReset}

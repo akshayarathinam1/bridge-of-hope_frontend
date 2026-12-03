@@ -19,6 +19,7 @@ import { friendlyPaymentError, NETWORK_ERROR_MESSAGE, VERIFY_ERROR_MESSAGE } fro
 import { isValidEmail, rememberReceiptEmail, suggestEmailFix } from "@/lib/emailCheck";
 import { digitsOnly, lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from "@/lib/inputFilters";
 import { isBankTransferMode } from "@/lib/payments";
+import UpdatesConsent from "@/components/ui/UpdatesConsent";
 import BankTransferDetails from "@/components/sections/BankTransferDetails";
 import {
   BLIND_CAMPAIGN_SLUG,
@@ -62,6 +63,7 @@ export default function DonationImpactCard() {
   const [email, setEmail] = useState<string>("");
   const [emailTouched, setEmailTouched] = useState<boolean>(false);
   const [mobile, setMobile] = useState<string>("");
+  const [wantsUpdates, setWantsUpdates] = useState<boolean>(false);
   const [claimTax, setClaimTax] = useState<boolean>(false);
   const [panNumber, setPanNumber] = useState<string>("");
 
@@ -95,6 +97,7 @@ export default function DonationImpactCard() {
         pan_number: claimTax ? panNumber : undefined,
         amount,
         campaign_slug: cause,
+        wants_updates: wantsUpdates,
       },
       "POST",
       { "Idempotency-Key": crypto.randomUUID() },
@@ -144,6 +147,7 @@ export default function DonationImpactCard() {
           pan_number: claimTax ? panNumber : undefined,
           amount,
           campaign_slug: cause,
+          wants_updates: wantsUpdates,
         },
         "POST",
         { "Idempotency-Key": crypto.randomUUID() },
@@ -470,9 +474,11 @@ export default function DonationImpactCard() {
                         {mobile && !phoneValid ? (
                           <p className="mt-1 text-[11px] text-red-600">{PHONE_TITLE}.</p>
                         ) : (
-                          <p className="mt-1 text-[11px] text-gray-500">Add this to get your update on WhatsApp.</p>
+                          <p className="mt-1 text-[11px] text-gray-500">Needed only if you want updates on WhatsApp.</p>
                         )}
                       </div>
+
+                      <UpdatesConsent checked={wantsUpdates} onChange={setWantsUpdates} />
 
                       {/* Tax Benefits Checkbox: only once 80G is approved (TRUST.taxReceiptsActive) */}
                       {TRUST.taxReceiptsActive && <div className="pt-1">
@@ -639,7 +645,7 @@ export default function DonationImpactCard() {
           <div className="lg:col-span-5 relative min-h-[340px] lg:min-h-0 overflow-hidden bg-gray-100">
             <Image
               src={SITE_IMAGES.educationClassroom}
-              alt=""
+              alt="Teacher helping schoolchildren read at their desk"
               fill
               className="object-cover object-center"
             />

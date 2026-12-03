@@ -144,7 +144,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 <div className="absolute left-0 top-0 w-[78%] h-[340px] rounded-3xl overflow-hidden shadow-2xl border-4 border-white group">
                   <Image
                     src={story?.image || SITE_IMAGES.childrenSmiling}
-                    alt={story?.image ? "" : ""}
+                    alt={story?.image ? "" : "Teacher sitting with four smiling children"}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
@@ -155,7 +155,7 @@ export default function AboutContent({ about, team }: { about: AboutText; team: 
                 <div className="absolute right-0 bottom-4 w-[65%] h-[240px] rounded-3xl overflow-hidden shadow-2xl border-4 border-white group z-10">
                   <Image
                     src={SITE_IMAGES.volunteersAid}
-                    alt=""
+                    alt="People serving rice and curry from large pots outdoors"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />

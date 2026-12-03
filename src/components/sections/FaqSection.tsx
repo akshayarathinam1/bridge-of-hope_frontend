@@ -28,7 +28,7 @@ export default async function FaqSection() {
             <div className="relative rounded-3xl overflow-hidden shadow-xl sm:shadow-2xl border-4 border-white aspect-[16/10] sm:aspect-[4/5] max-w-sm mx-auto lg:max-w-none">
               <Image
                 src={SITE_IMAGES.childrenSmiling}
-                alt=""
+                alt="Teacher sitting with four smiling children"
                 fill
                 className="object-cover"
               />

@@ -25,6 +25,7 @@ import { lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from '@/lib/inputF
 import { FUNDRAISER_ICONS } from '@/lib/initiatives';
 import { isBankTransferMode } from '@/lib/payments';
 import BankTransferDetails from '@/components/sections/BankTransferDetails';
+import UpdatesConsent from '@/components/ui/UpdatesConsent';
 import UpiQrCard from '@/components/sections/UpiQrCard';
 import {
   BLIND_CAMPAIGN_SLUG,
@@ -147,6 +148,7 @@ function DonationForm({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [wantsUpdates, setWantsUpdates] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -172,6 +174,7 @@ function DonationForm({
         phone: phone || undefined,
         amount,
         campaign_slug: campaignSlug,
+        wants_updates: wantsUpdates,
       },
       'POST',
       { 'Idempotency-Key': crypto.randomUUID() },
@@ -213,6 +216,7 @@ function DonationForm({
           phone: phone || undefined,
           amount,
           campaign_slug: campaignSlug,
+          wants_updates: wantsUpdates,
         },
         'POST',
         { 'Idempotency-Key': idempotencyKey },
@@ -479,6 +483,7 @@ function DonationForm({
               )}
             </div>
           ))}
+          <UpdatesConsent checked={wantsUpdates} onChange={setWantsUpdates} />
         </div>
 
         {/* Error */}
