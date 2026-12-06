@@ -24,7 +24,7 @@ function subscribeReducedMotion(onChange: () => void) {
   return () => query.removeEventListener('change', onChange);
 }
 
-/** Cross-fading photos behind the home page banner. Does not play by itself for reduced motion. */
+/** Cross-fading photos filling the home page banner (the banner adds the navy overlay). Does not play by itself for reduced motion. */
 export default function HeroSlideshow() {
   const [index, setIndex] = useState(0);
   // Slides rendered so far: the current one and the next, so later photos don't slow the first load.
@@ -56,7 +56,7 @@ export default function HeroSlideshow() {
           src={slide.src}
           alt=""
           fill
-          sizes="(max-width: 1024px) 100vw, 62vw"
+          sizes="100vw"
           className={clsx(
             'object-cover transition-opacity duration-1000 motion-reduce:transition-none',
             slide.position,
@@ -67,21 +67,15 @@ export default function HeroSlideshow() {
           unoptimized
         />
       ))}
-      <div className="absolute -inset-px bg-gradient-to-b from-[#222A59] from-[2%] via-[#222A59]/10 to-[#222A59]/20 lg:bg-gradient-to-r lg:via-[#222A59]/30 lg:to-transparent" />
-
-      <div className="absolute z-10 inset-x-0 bottom-3 lg:bottom-10 flex items-center justify-center gap-2 px-4">
-        <p className="px-4 py-1.5 rounded-full bg-brand-orange text-white text-xs sm:text-sm font-bold text-center">
-          {current.label}
-        </p>
-        <button
-          type="button"
-          onClick={() => setChoice(!playing)}
-          aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
-          className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-full bg-[#222A59]/80 text-white hover:bg-[#222A59] cursor-pointer"
-        >
-          {playing ? <FiPause className="w-4 h-4" aria-hidden="true" /> : <FiPlay className="w-4 h-4" aria-hidden="true" />}
-        </button>
-      </div>
+      {/* A moving slideshow needs a way to stop it; kept small and quiet in the corner. */}
+      <button
+        type="button"
+        onClick={() => setChoice(!playing)}
+        aria-label={playing ? `Pause slideshow (showing ${current.label})` : `Play slideshow (showing ${current.label})`}
+        className="absolute z-20 right-4 bottom-4 lg:right-8 lg:bottom-8 w-8 h-8 flex items-center justify-center rounded-full border border-white/40 text-white/80 hover:text-white hover:border-white cursor-pointer"
+      >
+        {playing ? <FiPause className="w-3.5 h-3.5" aria-hidden="true" /> : <FiPlay className="w-3.5 h-3.5" aria-hidden="true" />}
+      </button>
     </>
   );
 }
