@@ -1,67 +1,53 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import { FiArrowRight } from 'react-icons/fi';
 import SectionLabel from '@/components/ui/SectionLabel';
-import { DeadlineNote } from '@/components/CampaignDeadline';
-import Button from '@/components/ui/Button';
-import { SITE_IMAGES } from '@/lib/images';
 import { BLIND_PAGE_HREF, INITIATIVE_LINKS } from '@/lib/initiatives';
 
-/** The blind children campaign is featured; the other programmes are linked beside it. */
+/**
+ * The programmes planned after the blind children campaign: a short intro on the left and a plain
+ * divided list on the right. The campaign itself is shown in the gift section above, so it isn't repeated here.
+ */
 export default function HowWeHelp() {
+  const planned = INITIATIVE_LINKS.filter((item) => item.href !== BLIND_PAGE_HREF);
   return (
-    <section id="how-we-help" className="bg-gray-50/70 py-16 sm:py-20">
+    <section id="how-we-help" className="bg-gray-50/70 py-16 sm:py-24">
       <div className="container-site">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          <div>
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-20">
+          <div className="lg:col-span-2">
             <SectionLabel>How We Help</SectionLabel>
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-brand-black tracking-tight leading-tight mt-1 mb-4">
-              Where we <span className="text-brand-orange">go next</span>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-brand-black tracking-tight leading-tight mb-3">
+              Where we go next
             </h2>
-            <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-xl">
-              We are starting with blind children. Our plans after that are elder care, education, orphan care, medical help and social service.
+            <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-md mb-6">
+              We are starting with blind children. After that, we plan to work on these.
             </p>
-            <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
-              {INITIATIVE_LINKS.filter((item) => item.href !== BLIND_PAGE_HREF).map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-gray-200 text-sm font-bold text-brand-black hover:border-brand-orange transition-colors"
-                  >
-                    <item.icon className="w-4 h-4 flex-shrink-0 text-brand-orange" aria-hidden="true" />
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Button href="/programs" variant="outline" className="mt-5 w-full sm:w-auto">
+            <Link
+              href="/programs"
+              className="inline-flex items-center gap-2 text-base font-semibold text-brand-black underline-offset-4 hover:underline"
+            >
               Read our plans
-            </Button>
-            <DeadlineNote className="mt-5 flex" />
+              <FiArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
           </div>
 
-          <article className="rounded-3xl overflow-hidden bg-white border border-gray-200 shadow-lg">
-            <div className="relative h-52 sm:h-64">
-              <Image
-                src={SITE_IMAGES.primaryClass}
-                alt="Smiling schoolgirl writing in a notebook in a classroom"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="p-6 sm:p-8">
-              <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold mb-3">
-                Active now
-              </span>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-brand-black mb-2">Blind Children</h3>
-              <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-6">
-                New dresses, Braille kits, white canes and eye check-ups for blind children.
-              </p>
-              <Button href="/donate" className="w-full sm:w-auto">
-                Give a starter pack
-              </Button>
-            </div>
-          </article>
+          <ul className="lg:col-span-3 divide-y divide-gray-200 border-y border-gray-200">
+            {planned.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="group flex items-center gap-4 py-5">
+                  <item.icon className="w-5 h-5 flex-shrink-0 text-brand-orange" aria-hidden="true" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-base sm:text-lg font-semibold text-brand-black">{item.label}</span>
+                    <span className="block text-sm text-gray-500">{item.desc}</span>
+                  </span>
+                  <span className="hidden sm:inline text-xs font-medium text-gray-500">Planned</span>
+                  <FiArrowRight
+                    className="w-4 h-4 flex-shrink-0 text-gray-400 transition-transform group-hover:translate-x-1 group-hover:text-brand-black"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
