@@ -65,13 +65,12 @@ export default function Navbar() {
           <nav
             aria-label="Main Navigation"
             className={clsx(
-              "pointer-events-auto flex items-center justify-between px-4 sm:px-5 transition-all duration-500 rounded-2xl overflow-visible",
+              "pointer-events-auto flex items-center justify-between h-16 md:h-26 px-4 sm:px-5 transition-all duration-500 rounded-2xl overflow-visible",
               "border",
               scrolled
                 ? "bg-white/90 backdrop-blur-2xl border-gray-200/70 shadow-[0_8px_32px_-4px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06)]"
                 : "bg-white/75 backdrop-blur-xl border-white/60 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.08),0_1px_4px_-1px_rgba(0,0,0,0.04)]"
             )}
-            style={{ height: "104px" }}
           >
             {/* Logo */}
             <Link
@@ -206,7 +205,7 @@ export default function Navbar() {
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-label="Toggle navigation menu"
-                className="lg:hidden w-9 h-9 rounded-xl border border-gray-200/80 bg-white/80 flex items-center justify-center text-gray-600 hover:text-gray-900 hover:border-gray-300 transition-all duration-200"
+                className="lg:hidden w-11 h-11 rounded-xl border border-gray-200/80 bg-white/80 flex items-center justify-center text-gray-600 hover:text-gray-900 hover:border-gray-300 transition-all duration-200"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {open ? (

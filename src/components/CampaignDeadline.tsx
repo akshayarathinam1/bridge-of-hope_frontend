@@ -62,7 +62,9 @@ export function DeadlineBar() {
       >
         <div className="container-site h-full flex items-center justify-between sm:justify-center gap-4 sm:gap-8">
           <p className="text-sm sm:text-base leading-tight">
-            <strong className="font-extrabold text-brand-orange">{daysText(deadline.daysLeft)}</strong> to help blind children
+            <strong className="font-extrabold text-brand-orange">{daysText(deadline.daysLeft)}</strong>
+            {/* Shorter on phones so the line never wraps beside the button. */}
+            <span className="hidden sm:inline"> to help blind children</span>
           </p>
           <Link
             href="/donate"

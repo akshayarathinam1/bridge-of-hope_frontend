@@ -15,7 +15,8 @@ export default function WhatsAppButton() {
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${defaultMessage}`;
 
   return (
-    <div className="fixed bottom-20 right-6 z-40 flex flex-col items-end pointer-events-none">
+    // Hidden on phones, where the sticky donate bar is enough on top of the page; WhatsApp is in the footer and on the contact page.
+    <div className="fixed bottom-20 right-6 z-40 hidden sm:flex flex-col items-end pointer-events-none">
       {/* Tooltip speech bubble on desktop */}
       <AnimatePresence>
         {showTooltip && (
