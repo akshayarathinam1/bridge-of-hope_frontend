@@ -25,7 +25,7 @@ export default function SectionHeading({
     >
       <h2
         className={clsx(
-          "text-3xl md:text-4xl font-extrabold leading-tight tracking-tight",
+          "text-3xl md:text-4xl font-semibold leading-tight tracking-tight",
           light ? "text-white" : "text-brand-black"
         )}
       >
@@ -35,7 +35,7 @@ export default function SectionHeading({
         <p
           className={clsx(
             "mt-4 text-base md:text-lg leading-relaxed",
-            light ? "text-white/75" : "text-gray-500"
+            light ? "text-white/75" : "text-gray-600"
           )}
         >
           {subtitle}

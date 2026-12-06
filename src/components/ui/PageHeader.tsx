@@ -1,8 +1,5 @@
-﻿'use client';
-
-import Link from "next/link";
+﻿import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { SITE_IMAGES } from '@/lib/images';
 
 interface PageHeaderProps {
@@ -12,61 +9,41 @@ interface PageHeaderProps {
   breadcrumb: string;
 }
 
+/** Inner-page banner: a small breadcrumb, the page title and one line, over a photo with the same navy overlay as the home banner. */
 export default function PageHeader({ title, titleHighlight, subtitle, breadcrumb }: PageHeaderProps) {
   return (
-    <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 bg-[#222A59] text-white overflow-hidden">
-      {/* Background Image with softer contrast overlay */}
-      <div className="absolute inset-0 z-0">
-        <Image
-          src={SITE_IMAGES.childrenSmiling}
-          alt="Bridge of Hope Community"
-          fill
-          priority
-          className="object-cover opacity-50"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#222A59]/75 via-[#2e3870]/55 to-white/20" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(255,255,255,0.2)_0%,_transparent_65%)]" />
-      </div>
+    <section className="relative pt-28 pb-12 sm:pt-36 sm:pb-16 lg:pt-40 lg:pb-20 bg-[#222A59] text-white overflow-hidden">
+      <Image
+        src={SITE_IMAGES.childrenSmiling}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: "linear-gradient(to right, rgba(34,42,89,0.92), rgba(34,42,89,0.75) 55%, rgba(34,42,89,0.55))" }}
+        aria-hidden="true"
+      />
 
-      {/* Decorative Bottom Curved Mask matching reference */}
-      <div className="absolute -bottom-1 left-0 right-0 h-10 md:h-14 bg-white rounded-t-[40px] md:rounded-t-[60px] z-10" />
-
-      <div className="container-site relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        {/* Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-            {titleHighlight
-              ? <>{title.replace(titleHighlight, "").trim()}{" "}<span className="text-brand-orange">{titleHighlight}</span></>
-              : title
-            }
-          </h1>
-          {subtitle && (
-            <p className="mt-3 text-base sm:text-lg text-gray-300 max-w-xl">
-              {subtitle}
-            </p>
-          )}
-        </motion.div>
-
-        {/* Breadcrumb Pill matching reference */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/90 backdrop-blur-md shadow-md text-xs sm:text-sm font-bold text-brand-black border border-white"
-        >
-          <Link
-            href="/"
-            className="text-gray-600 hover:text-brand-red transition-colors"
-          >
-            Home
-          </Link>
-          <span className="text-gray-400 font-normal">/</span>
-          <span className="text-brand-red">{breadcrumb}</span>
-        </motion.div>
+      <div className="container-site relative z-10">
+        <nav aria-label="Breadcrumb" className="mb-3 text-sm text-white/70">
+          <Link href="/" className="hover:text-white hover:underline underline-offset-4">Home</Link>
+          <span className="mx-2" aria-hidden="true">/</span>
+          <span aria-current="page" className="text-white">{breadcrumb}</span>
+        </nav>
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight max-w-3xl break-words">
+          {titleHighlight
+            ? <>{title.replace(titleHighlight, "").trim()}{" "}<span className="text-brand-orange">{titleHighlight}</span></>
+            : title
+          }
+        </h1>
+        {subtitle && (
+          <p className="mt-4 text-base sm:text-lg text-gray-200 leading-relaxed max-w-2xl">
+            {subtitle}
+          </p>
+        )}
       </div>
     </section>
   );
