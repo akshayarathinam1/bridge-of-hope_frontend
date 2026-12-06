@@ -35,8 +35,14 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Strip external browser extension attributes (e.g. rtrvr-ls) before React hydration to prevent mismatches */}
-        <script
+        {/*
+          Strip external browser extension attributes (e.g. rtrvr-ls) before React hydration to prevent mismatches.
+          next/script with beforeInteractive puts this in the server HTML; a raw <script> here makes React warn
+          that scripts inside components never run on the client.
+        */}
+        <Script
+          id="strip-extension-attrs"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {

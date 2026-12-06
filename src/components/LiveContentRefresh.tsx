@@ -35,7 +35,9 @@ export default function LiveContentRefresh() {
             known = version;
           }
         } catch {
-          /* offline or backend down: try again next time */
+          // Blocked by CORS (e.g. localhost against the production API), offline or backend down.
+          // Stop instead of logging an error every few seconds; coming back to the tab tries again.
+          return;
         }
       }
       if (!stopped) timer = setTimeout(check, POLL_MS);
