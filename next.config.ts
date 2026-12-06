@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 import { LEGACY_PROGRAM_SLUGS } from "./src/lib/program-redirects";
 
 const isDev = process.env.NODE_ENV !== "production";
+// STATIC_EXPORT=1 builds plain HTML into out/ for a static host (the Render static site).
+// Without it the build is the normal server build used by the Node web service.
+const isStaticExport = process.env.STATIC_EXPORT === "1";
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").origin;
 
 // Razorpay Checkout loads its script from checkout.razorpay.com and opens frames / calls APIs on
@@ -31,9 +34,7 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")' },
 ];
 
-const nextConfig: NextConfig = {
-  // Don't advertise the framework in every response.
-  poweredByHeader: false,
+const serverOnly: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
@@ -46,7 +47,15 @@ const nextConfig: NextConfig = {
     }));
     return [...programs, { source: "/about/initiatives", destination: "/programs/blind-children", permanent: false }];
   },
+};
+
+const nextConfig: NextConfig = {
+  // Don't advertise the framework in every response.
+  poweredByHeader: false,
+  // A static host can't run headers/redirects/image optimisation, so the export skips them.
+  ...(isStaticExport ? { output: "export", trailingSlash: true } : serverOnly),
   images: {
+    unoptimized: isStaticExport,
     // Next.js 16 won't fetch images from private addresses such as localhost:8000 (SSRF guard).
     // Locally the Django media server is on localhost, so allow it in development only;
     // production photos come from media.bhfoundations.com below.

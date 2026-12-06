@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import JsonLd from '@/components/JsonLd';
 import PageHeader from '@/components/ui/PageHeader';
 import DonatePageClient from '@/components/sections/DonatePageClient';
@@ -16,8 +17,9 @@ export const metadata = pageMetadata({
 });
 
 export default async function DonatePage({ searchParams }: PageProps<'/donate'>) {
-  /* Reading ?cause= here renders the page per request, so the form is in the first HTML (no "Loading…" swap). */
-  const { cause } = await searchParams;
+  /* Reading ?cause= here renders the page per request, so the form is in the first HTML (no "Loading…" swap).
+     The static export has no server per request, so it skips this and the form reads ?cause= in the browser. */
+  const { cause } = process.env.STATIC_EXPORT === '1' ? { cause: undefined } : await searchParams;
   /* A link to another programme, e.g. ?cause=education, keeps a neutral heading. */
   const otherCause = typeof cause === 'string' && Object.values(DONATE_CAUSE).includes(cause);
 
@@ -33,7 +35,10 @@ export default async function DonatePage({ searchParams }: PageProps<'/donate'>)
         }
         breadcrumb="Donate"
       />
-      <DonatePageClient />
+      {/* The static export needs a Suspense boundary around useSearchParams. */}
+      <Suspense>
+        <DonatePageClient />
+      </Suspense>
       <PageInfo page="donate" className="bg-gray-50" />
       <CtaBanner />
     </main>
