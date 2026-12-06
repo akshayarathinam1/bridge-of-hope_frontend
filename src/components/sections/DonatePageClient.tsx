@@ -1,22 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-  FiBookOpen,
-  FiHome,
   FiHeart,
-  FiActivity,
   FiEye,
-  FiUsers,
-  FiArrowUpRight,
+  FiArrowRight,
   FiLock,
   FiAlertCircle,
 } from 'react-icons/fi';
 import type { IconType } from 'react-icons';
-import { DeadlineNote } from '@/components/CampaignDeadline';
 import SectionLabel from '@/components/ui/SectionLabel';
 import { apiMutate } from '@/lib/api';
 import { friendlyPaymentError, NETWORK_ERROR_MESSAGE, VERIFY_ERROR_MESSAGE } from '@/lib/paymentErrors';
@@ -52,6 +46,7 @@ interface Cause {
   campaignSlug: string;
 }
 
+/* Only the blind children campaign takes donations now; the other programmes are plans (see /programs). */
 const programs: Cause[] = [
   {
     key: 'blind-children',
@@ -73,64 +68,8 @@ const programs: Cause[] = [
     programHref: '/programs/blind-children',
     campaignSlug: f.slug,
   })),
-  {
-    key: 'education',
-    label: 'Education',
-    icon: FiBookOpen,
-    heading: 'Support Education',
-    tagline: 'Every Child Deserves a Chance to Learn.',
-    description:
-      'Education opens doors to opportunity, confidence, and a brighter future. We aim to support children in accessing learning opportunities and building a strong foundation for life.',
-    programHref: '/programs/education',
-    campaignSlug: 'education',
-  },
-  {
-    key: 'orphanage',
-    label: 'Child Care',
-    icon: FiHome,
-    heading: 'Support Child Care',
-    tagline: 'Every Child Deserves Care and Compassion.',
-    description:
-      'Every child deserves to feel safe, valued, and supported. We aim to support children in need by focusing on their well-being, essential needs, and opportunities for a better future.',
-    programHref: '/programs/child-orphan-care',
-    campaignSlug: 'child-orphan-care',
-  },
-  {
-    key: 'old-age',
-    label: 'Elderly Care',
-    icon: FiHeart,
-    heading: 'Support Elderly Care',
-    tagline: 'Every Elder Deserves Dignity and Respect.',
-    description:
-      'Older adults deserve care, comfort, and companionship. We aim to support elderly people in need and promote a life filled with dignity, respect, and compassion.',
-    programHref: '/programs/elderly-care',
-    campaignSlug: 'elderly-care',
-  },
-  {
-    key: 'medical',
-    label: 'Medical Support',
-    icon: FiActivity,
-    heading: 'Support Medical Care',
-    tagline: 'Healthcare Is a Need, Not a Privilege.',
-    description:
-      'Access to healthcare can make a meaningful difference in people’s lives. We aim to support individuals and families facing medical difficulties through essential assistance and community health initiatives.',
-    programHref: '/programs/medical-support',
-    campaignSlug: 'medical-support',
-  },
-  {
-    key: 'social-services',
-    label: 'Social Service',
-    icon: FiUsers,
-    heading: 'Support Social Service',
-    tagline: 'A Small Act of Kindness Can Create Lasting Change.',
-    description:
-      'A helping hand can bring hope when it matters most. Through social service, we aim to support individuals and families facing challenges and contribute to stronger, more caring communities.',
-    programHref: '/programs/social-services',
-    campaignSlug: 'social-services',
-  },
 ];
 
-const isBlindGift = (key: string) => FUNDRAISERS.some((f) => f.slug === key);
 
 /* ─── Donation Form ──────────────────────────────────────────────────────── */
 
@@ -287,7 +226,7 @@ function DonationForm({
 
   if (bankDonation) {
     return (
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] p-7 sm:p-8">
+      <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-8">
         <BankTransferDetails
           donationId={bankDonation.id}
           referenceCode={bankDonation.reference}
@@ -299,7 +238,7 @@ function DonationForm({
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] p-6 sm:p-8 space-y-6">
+    <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-8 space-y-6">
       {isBankTransferMode && (
         <div
           role="tablist"
@@ -314,7 +253,7 @@ function DonationForm({
             className={
               'min-h-[40px] rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer ' +
               (payView === 'receipt'
-                ? 'bg-white text-[#222A59] shadow-sm'
+                ? 'bg-white text-[#222A59] border border-gray-200'
                 : 'text-gray-600 hover:text-gray-900')
             }
           >
@@ -328,7 +267,7 @@ function DonationForm({
             className={
               'min-h-[40px] rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer ' +
               (payView === 'quick-qr'
-                ? 'bg-white text-[#222A59] shadow-sm'
+                ? 'bg-white text-[#222A59] border border-gray-200'
                 : 'text-gray-600 hover:text-gray-900')
             }
           >
@@ -340,18 +279,18 @@ function DonationForm({
       {isBankTransferMode && payView === 'quick-qr' ? (
         <div role="tabpanel" className="space-y-5">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-3">
-              Select amount <span className="font-medium normal-case tracking-normal text-gray-400">(optional)</span>
+            <p className="text-sm font-semibold text-brand-black mb-3">
+              Amount <span className="font-normal text-gray-500">(optional)</span>
             </p>
             <div className="grid grid-cols-2 gap-2.5 mb-3">
               {PRESETS.map((val) => (
                 <button
                   key={val} type="button" onClick={() => handlePreset(val)}
                   className={
-                    'min-h-[44px] py-2.5 rounded-2xl text-sm font-bold border-2 transition-all duration-200 cursor-pointer ' +
+                    'min-h-[44px] py-2.5 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ' +
                     (selected === val && !custom
-                      ? 'bg-[#222A59] border-[#222A59] text-white shadow-md scale-[1.02]'
-                      : 'bg-white border-gray-200 text-gray-700 hover:border-gray-400')
+                      ? 'bg-[#222A59] border-[#222A59] text-white'
+                      : 'bg-white border-gray-300 text-gray-700 hover:border-gray-500')
                   }
                 >
                   ₹{val.toLocaleString('en-IN')}
@@ -364,7 +303,7 @@ function DonationForm({
                 type="text" inputMode="numeric" placeholder="Custom amount (or leave blank)"
                 aria-label="Custom amount in rupees (optional)"
                 value={custom} onChange={(e) => handleCustom(e.target.value)}
-                className="w-full min-h-[44px] pl-8 pr-4 py-2.5 rounded-2xl border border-gray-200 bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
+                className="w-full min-h-[44px] pl-8 pr-4 py-2.5 rounded-lg border border-gray-300 bg-white text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
               />
             </div>
           </div>
@@ -383,24 +322,21 @@ function DonationForm({
           </div>
         </div>
       ) : (
-      <motion.form
-        key="form"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+      <form
         onSubmit={handleSubmit}
         className="space-y-6"
       >
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-3">Choose an amount that feels right for you</p>
+          <p className="text-sm font-semibold text-brand-black mb-3">Amount</p>
           <div className="grid grid-cols-2 gap-2.5 mb-3">
             {PRESETS.map((val) => (
               <button
                 key={val} type="button" onClick={() => handlePreset(val)}
                 className={
-                  'py-3 rounded-2xl text-sm font-bold border-2 transition-all duration-200 cursor-pointer ' +
+                  'min-h-[44px] py-2.5 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ' +
                   (selected === val && !custom
-                    ? 'bg-[#222A59] border-[#222A59] text-white shadow-md scale-[1.03]'
-                    : 'bg-white border-gray-200 text-gray-700 hover:border-gray-400')
+                    ? 'bg-[#222A59] border-[#222A59] text-white'
+                    : 'bg-white border-gray-300 text-gray-700 hover:border-gray-500')
                 }
               >
                 ₹{val.toLocaleString('en-IN')}
@@ -413,7 +349,7 @@ function DonationForm({
               type="text" inputMode="numeric" placeholder="Custom amount"
               aria-label="Custom amount in rupees"
               value={custom} onChange={(e) => handleCustom(e.target.value)}
-              className="w-full pl-8 pr-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
+              className="w-full pl-8 pr-4 py-3 rounded-lg border border-gray-300 bg-white text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#222A59] focus:bg-white focus:ring-2 focus:ring-[#222A59]/10 outline-none transition-all duration-200"
             />
           </div>
           <p className="mt-2 text-xs text-gray-600">Every amount goes towards the cause you choose.</p>
@@ -432,11 +368,11 @@ function DonationForm({
             { id: 'donor-phone', label: 'Phone', required: false, type: 'tel', value: phone, setter: setPhone, placeholder: '+91 98765 43210', autoComplete: 'tel' },
           ].map((field) => (
             <div key={field.label}>
-              <label htmlFor={field.id} className="block text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-1.5">
+              <label htmlFor={field.id} className="block text-sm font-semibold text-brand-black mb-1.5">
                 {field.label}
                 {field.required
                   ? <span className="text-brand-red"> *</span>
-                  : <span className="text-gray-300 font-medium normal-case tracking-normal"> (optional)</span>
+                  : <span className="text-gray-500 font-normal"> (optional)</span>
                 }
               </label>
               <input
@@ -454,10 +390,10 @@ function DonationForm({
                 aria-invalid={field.type === 'email' && showEmailError ? true : undefined}
                 aria-describedby={field.type === 'email' ? 'donor-email-help' : undefined}
                 className={
-                  'w-full px-4 py-3 rounded-2xl border bg-gray-50 text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:ring-2 outline-none transition-all duration-200 ' +
+                  'w-full px-4 py-3 rounded-lg border bg-white text-base sm:text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:ring-2 outline-none transition-all duration-200 ' +
                   (field.type === 'email' && showEmailError
                     ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-                    : 'border-gray-200 focus:border-[#222A59] focus:ring-[#222A59]/10')
+                    : 'border-gray-300 focus:border-[#222A59] focus:ring-[#222A59]/10')
                 }
               />
               {field.type === 'email' && (
@@ -501,7 +437,7 @@ function DonationForm({
         <button
           type="submit"
           disabled={!amount || !name || !emailValid || loading}
-          className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3.5 rounded-full bg-brand-red text-white text-sm font-bold shadow-[0_4px_16px_rgba(217,38,38,0.28)] hover:bg-brand-red-dark hover:shadow-[0_8px_26px_rgba(217,38,38,0.38)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer"
+          className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3.5 rounded-full bg-brand-red text-white text-base font-semibold hover:bg-brand-red-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           {loading ? (
             <span className="flex items-center gap-2">
@@ -511,17 +447,16 @@ function DonationForm({
           ) : (
             <>
               <span>Give {displayAmount} for {programName}</span>
-              <FiArrowUpRight className="w-4 h-4" />
             </>
           )}
         </button>
 
-        <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-gray-400 font-medium">
+        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-gray-500">
           <FiLock className="w-3 h-3" />
           <span>{isBankTransferMode ? 'UPI QR · GPay / PhonePe / Paytm' : 'Secure'}</span>
         </p>
         <p className="text-center text-xs text-gray-500">{DONATION_NOTE}</p>
-      </motion.form>
+      </form>
       )}
     </div>
   );
@@ -537,110 +472,43 @@ export default function DonatePageClient() {
       ? causeParam
       : 'blind-children';
 
-  const [activeKey, setActiveKey] = useState<string>(validKey);
-
-  /* Sync if URL param changes (e.g. back/forward navigation) */
-  useEffect(() => {
-    if (causeParam && programs.some((p) => p.key === causeParam)) {
-      setActiveKey(causeParam);
-    }
-  }, [causeParam]);
+  /* The gift comes from ?cause= (a gift card link); anything else shows the whole campaign. */
+  const activeKey = validKey;
 
   const active = programs.find((p) => p.key === activeKey)!;
-  const Icon = active.icon;
-  const isBlind = activeKey.startsWith('blind-');
 
   return (
-    <>
-      {/* ── PROGRAM SELECTOR TABS ─────────────────────────────────────── */}
-      <section className="py-10 bg-gray-50 border-b border-gray-100">
-        <div className="container-site">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-gray-400 mb-4 text-center">
-            What would you like to help with?
+    <section className="py-16 sm:py-24 bg-white">
+      <div className="container-site grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        {/* Left: what the gift is for. */}
+        <div className="lg:col-span-5">
+          <SectionLabel>Blind Children Campaign</SectionLabel>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-brand-black leading-tight mb-4">
+            {active.heading}
+          </h2>
+          <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-6">
+            {active.description}
           </p>
-          {/* One tab per cause; a link to a single blind gift highlights the Blind Children tab */}
-          <div className="flex flex-wrap justify-center gap-2.5">
-            {programs.filter((prog) => !isBlindGift(prog.key)).map((prog) => {
-              const BtnIcon = prog.icon;
-              const isBlindTab = prog.key === BLIND_CAMPAIGN_SLUG;
-              const isActive = isBlindTab ? isBlind : prog.key === activeKey;
-              return (
-                <button
-                  key={prog.key}
-                  type="button"
-                  onClick={() => setActiveKey(prog.key)}
-                  aria-pressed={isActive}
-                  className={
-                    'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold border-2 transition-all duration-200 cursor-pointer ' +
-                    (isActive
-                      ? 'bg-[#222A59] border-[#222A59] text-white shadow-lg scale-[1.04]'
-                      : 'bg-white border-gray-200 text-gray-600 hover:border-[#222A59] hover:text-[#222A59]')
-                  }
-                >
-                  <BtnIcon className="w-4 h-4" />
-                  {isBlindTab ? 'Blind Children' : prog.label}
-                </button>
-              );
-            })}
-          </div>
+          <Link
+            href={active.programHref}
+            className="inline-flex items-center gap-2 text-base font-semibold text-brand-black underline-offset-4 hover:underline"
+          >
+            About the campaign
+            <FiArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+          <p className="mt-8 pt-6 border-t border-gray-200 text-sm text-gray-600 leading-relaxed">
+            Education, elder care, orphan care, medical help and social service are coming later.{' '}
+            <Link href="/programs" className="font-semibold text-brand-black underline underline-offset-4">
+              Read our plans
+            </Link>
+          </p>
         </div>
-      </section>
 
-      {/* ── HERO SPLIT ────────────────────────────────────────────────── */}
-      <section className="py-16 sm:py-24 bg-white">
-        <div className="container-site">
-          {/* initial={false}: the first view is visible straight away; only switching causes animates */}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={activeKey}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"
-            >
-              {/* LEFT – Program Context */}
-              <div className="lg:col-span-5">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-11 h-11 rounded-2xl bg-[#222A59] flex items-center justify-center flex-shrink-0">
-                    <Icon className="w-5 h-5 text-white" />
-                  </div>
-                  <SectionLabel>{active.label}</SectionLabel>
-                </div>
-
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-brand-black leading-[1.1] mb-3">
-                  {active.heading.split(' ').slice(0, 1).join(' ')}{' '}
-                  <span className="text-brand-orange">
-                    {active.heading.split(' ').slice(1).join(' ')}
-                  </span>
-                </h2>
-
-                <p className="text-brand-red font-semibold text-sm mb-5">{active.tagline}</p>
-
-                <p className="text-gray-600 text-base leading-relaxed mb-8">
-                  {active.description}
-                </p>
-
-                {active.key.startsWith('blind-') && <DeadlineNote className="mb-6" />}
-
-                <Link
-                  href={active.programHref}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-red hover:underline underline-offset-4"
-                >
-                  Learn more
-                  <FiArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              {/* RIGHT – Form (sticky) */}
-              <div className="lg:col-span-7 lg:sticky lg:top-28">
-                <DonationForm campaignSlug={active.campaignSlug} programName={active.label} />
-              </div>
-            </motion.div>
-          </AnimatePresence>
+        {/* Right: the form, kept in view while the left side scrolls on wide screens. */}
+        <div className="lg:col-span-7 lg:sticky lg:top-28">
+          <DonationForm key={active.key} campaignSlug={active.campaignSlug} programName={active.label} />
         </div>
-      </section>
-
-    </>
+      </div>
+    </section>
   );
 }

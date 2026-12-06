@@ -32,7 +32,6 @@ export default async function GalleryPage() {
   return (
     <main className="min-h-screen bg-white text-brand-black">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Gallery', path: '/gallery' }])} />
-      {/* ── PAGE HEADER ─────────────────────────────────────────────────── */}
       <PageHeader
         title="Photos and Instagram posts"
         subtitle={
@@ -54,8 +53,7 @@ export default async function GalleryPage() {
       {/* ── INSTAGRAM POSTS ─────────────────────────────────────────────── */}
       <InstagramSection />
 
-      {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
-      <PageInfo page="gallery" className="bg-gray-50" />
+      <PageInfo page="gallery" className="bg-gray-50/70" />
       <CtaBanner title="Share one post with someone who would care." label="Help a blind child" />
     </main>
   );

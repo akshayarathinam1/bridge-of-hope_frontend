@@ -3,7 +3,6 @@ import JsonLd from '@/components/JsonLd';
 import PageHeader from '@/components/ui/PageHeader';
 import DonatePageClient from '@/components/sections/DonatePageClient';
 import PageInfo from '@/components/sections/PageInfo';
-import CtaBanner from '@/components/sections/CtaBanner';
 import { CAMPAIGN_PERIOD } from '@/lib/campaign';
 import { DONATE_CAUSE } from '@/lib/programs';
 import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
@@ -31,7 +30,7 @@ export default async function DonatePage({ searchParams }: PageProps<'/donate'>)
         subtitle={
           otherCause
             ? `Our focus ${CAMPAIGN_PERIOD}: blind children.`
-            : 'You are a few steps from helping. Choose a cause, choose an amount, and pay.'
+            : 'You are a few steps from helping. Choose an amount, add your details, and pay.'
         }
         breadcrumb="Donate"
       />
@@ -39,8 +38,8 @@ export default async function DonatePage({ searchParams }: PageProps<'/donate'>)
       <Suspense>
         <DonatePageClient />
       </Suspense>
-      <PageInfo page="donate" className="bg-gray-50" />
-      <CtaBanner />
+      {/* No closing banner: this page is already the place to give. */}
+      <PageInfo page="donate" className="bg-gray-50/70" />
     </main>
   );
 }

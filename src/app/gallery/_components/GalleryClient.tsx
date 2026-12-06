@@ -132,17 +132,16 @@ export default function GalleryClient({ initialImages, categories }: Props) {
 
   return (
     <>
-      <section className="py-14 sm:py-20 bg-white">
+      <section className="py-16 sm:py-24 bg-white border-b border-gray-100">
         <div className="container-site">
 
           {/* Section header */}
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
             <SectionLabel className="justify-center">Our Gallery</SectionLabel>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-black tracking-tight mt-2 mb-4">
-              Photos From{' '}
-              <span className="text-brand-orange">Our Work</span>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-brand-black tracking-tight leading-tight mb-3">
+              Photos from our work
             </h2>
-            <p className="text-gray-500 text-sm sm:text-base leading-relaxed">
+            <p className="text-gray-600 text-base sm:text-lg leading-relaxed">
               What we buy, who we visit and each handover.
             </p>
           </div>
@@ -153,10 +152,10 @@ export default function GalleryClient({ initialImages, categories }: Props) {
             <button
               onClick={() => handleCategoryChange('all')}
               className={
-                'px-5 py-2 rounded-full text-sm font-bold border-2 transition-all duration-200 cursor-pointer ' +
+                'min-h-11 px-4 py-2 rounded-full text-sm font-semibold border transition-colors cursor-pointer ' +
                 (activeCategory === 'all'
-                  ? 'bg-[#222A59] border-[#222A59] text-white shadow-md scale-[1.04]'
-                  : 'bg-white border-gray-200 text-gray-600 hover:border-[#222A59] hover:text-[#222A59]')
+                  ? 'bg-[#222A59] border-[#222A59] text-white'
+                  : 'bg-white border-gray-300 text-gray-700 hover:border-[#222A59] hover:text-[#222A59]')
               }
             >
               All
@@ -166,10 +165,10 @@ export default function GalleryClient({ initialImages, categories }: Props) {
                 key={cat.value}
                 onClick={() => handleCategoryChange(cat.value)}
                 className={
-                  'px-5 py-2 rounded-full text-sm font-bold border-2 transition-all duration-200 cursor-pointer ' +
+                  'min-h-11 px-4 py-2 rounded-full text-sm font-semibold border transition-colors cursor-pointer ' +
                   (activeCategory === cat.value
-                    ? 'bg-[#222A59] border-[#222A59] text-white shadow-md scale-[1.04]'
-                    : 'bg-white border-gray-200 text-gray-600 hover:border-[#222A59] hover:text-[#222A59]')
+                    ? 'bg-[#222A59] border-[#222A59] text-white'
+                    : 'bg-white border-gray-300 text-gray-700 hover:border-[#222A59] hover:text-[#222A59]')
                 }
               >
                 {cat.label}
@@ -193,7 +192,7 @@ export default function GalleryClient({ initialImages, categories }: Props) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 auto-rows-[220px] gap-3 sm:gap-4"
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 auto-rows-[160px] sm:auto-rows-[220px] gap-3 sm:gap-4"
               >
                 {images.map((item, i) => (
                   <motion.div
@@ -202,7 +201,7 @@ export default function GalleryClient({ initialImages, categories }: Props) {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.35, delay: i * 0.03 }}
                     onClick={() => openLightbox(i)}
-                    className="relative overflow-hidden rounded-2xl cursor-pointer group"
+                    className="relative overflow-hidden rounded-xl cursor-pointer group"
                   >
                     <Image
                       src={item.image}

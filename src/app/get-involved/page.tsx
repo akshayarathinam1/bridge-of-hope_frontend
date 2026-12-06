@@ -1,12 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionLabel from '@/components/ui/SectionLabel';
 import PageInfo from '@/components/sections/PageInfo';
-import CtaBanner from '@/components/sections/CtaBanner';
 import {
   FiUser,
   FiMail,
@@ -123,140 +121,87 @@ export default function GetInvolvedPage() {
         breadcrumb="Get Involved"
       />
 
-      {/* ── WHY VOLUNTEER ─────────────────────────────────────────────── */}
-      <section className="py-16 bg-gray-50 border-b border-gray-100">
+      <section className="py-16 sm:py-24 bg-white">
         <div className="container-site">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <SectionLabel>Why Volunteer With Us?</SectionLabel>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-black tracking-tight mt-2 mb-4">
-              Make a Difference{' '}
-              <span className="text-brand-orange">That Lasts</span>
+          <div className="max-w-2xl mb-10 sm:mb-14">
+            <SectionLabel>Why volunteer with us</SectionLabel>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-brand-black tracking-tight leading-tight">
+              Make a difference that lasts
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {WHY_ITEMS.map((item, i) => {
+          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10">
+            {WHY_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow"
-                >
-                  <div className="w-11 h-11 rounded-2xl bg-brand-red/10 text-brand-red flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5" />
+                <li key={item.title} className="flex gap-4">
+                  <Icon className="w-6 h-6 mt-0.5 flex-shrink-0 text-brand-orange" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-lg font-semibold text-brand-black mb-1">{item.title}</h3>
+                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">{item.desc}</p>
                   </div>
-                  <h3 className="font-extrabold text-brand-black mb-1 text-sm">{item.title}</h3>
-                  <p className="text-xs text-gray-500 leading-relaxed">{item.desc}</p>
-                </motion.div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* ── VOLUNTEER FORM ────────────────────────────────────────────── */}
-      <section className="py-20 lg:py-24 bg-white">
+      <section className="py-16 sm:py-24 bg-gray-50/70">
         <div className="container-site max-w-5xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
             {/* Left — context */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="lg:col-span-5 space-y-6"
-            >
-              <div>
-                <SectionLabel>Apply Now</SectionLabel>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-black tracking-tight mt-2 mb-4">
-                  Join Our{' '}
-                  <span className="text-brand-orange">Volunteer Family</span>
-                </h2>
-                <p className="text-gray-600 text-sm leading-relaxed">
-                  It is a short form. We will reply within 2 working days.
-                </p>
-              </div>
-
-              {/* Area pills */}
-              <div>
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Areas We Need Help In</p>
-                <div className="flex flex-wrap gap-2">
-                  {AREAS.map((a) => {
-                    const Icon = a.icon;
-                    return (
-                      <span
-                        key={a.value}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold"
-                      >
-                        <Icon className="w-3 h-3" />
-                        {a.label}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Trust note */}
-              <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-brand-red/10 text-brand-red flex items-center justify-center flex-shrink-0">
-                  <FiShield className="w-4 h-4" />
-                </div>
-                <p className="text-xs text-gray-600 leading-snug">
-                  Your information is kept private and used only to match you with the right volunteer opportunity.
-                </p>
-              </div>
-            </motion.div>
+            <div className="lg:col-span-5">
+              <SectionLabel>Apply now</SectionLabel>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-brand-black tracking-tight leading-tight mb-3">
+                Join our volunteer family
+              </h2>
+              <p className="text-base sm:text-lg text-gray-600 leading-relaxed mb-8">
+                It is a short form. We will reply within 2 working days.
+              </p>
+              <p className="flex items-start gap-3 pt-6 border-t border-gray-200 text-sm text-gray-600 leading-relaxed">
+                <FiShield className="w-5 h-5 flex-shrink-0 text-brand-orange" aria-hidden="true" />
+                Your information is kept private and used only to match you with the right volunteer opportunity.
+              </p>
+            </div>
 
             {/* Right — form */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="lg:col-span-7 bg-white rounded-3xl border border-gray-200 shadow-xl p-7 sm:p-10"
-            >
-              <h3 className="text-xl font-extrabold text-brand-black mb-6">
-                Volunteer Application
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-200 p-5 sm:p-8">
+              <h3 className="text-xl font-semibold text-brand-black mb-6">
+                Volunteer application
               </h3>
 
               {submitted ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="p-8 rounded-2xl bg-green-50 border border-green-200 text-center"
-                >
+                <div className="py-6 text-center">
                   <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                     <FiCheckCircle className="w-8 h-8 text-green-600" />
                   </div>
-                  <h4 className="text-xl font-extrabold text-brand-navy mb-2">
-                    Application Received!
+                  <h4 className="text-xl font-semibold text-brand-black mb-2">
+                    Application received
                   </h4>
                   <p className="text-sm text-gray-600 max-w-sm mx-auto mb-6 leading-relaxed">
                     Thank you. We will contact you at <strong>{form.email}</strong> within 2 working days. Want to help today?
                   </p>
-                  <Link href="/donate" className="mb-4 inline-block px-6 py-2.5 rounded-full bg-brand-red text-white text-xs font-bold">
+                  <Link href="/donate" className="mb-4 inline-block px-6 py-3 rounded-full bg-brand-red hover:bg-brand-red-dark text-white text-sm font-semibold transition-colors">
                     Choose a gift for a child
                   </Link>
                   <br />
                   <button
                     onClick={handleReset}
-                    className="px-6 py-2.5 rounded-full bg-brand-navy hover:bg-brand-navy/90 text-white text-xs font-bold transition-colors shadow-sm cursor-pointer"
+                    className="text-sm font-semibold text-brand-black underline underline-offset-4 cursor-pointer"
                   >
-                    Submit Another Application
+                    Send another application
                   </button>
-                </motion.div>
+                </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   {/* Name + Email */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label htmlFor="volunteer-name" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                        Full Name <span className="text-brand-red">*</span>
+                      <label htmlFor="volunteer-name" className="block text-sm font-semibold text-brand-black mb-2">
+                        Full name <span className="text-brand-red">*</span>
                       </label>
                       <div className="relative">
                         <FiUser className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -267,12 +212,12 @@ export default function GetInvolvedPage() {
                           value={form.name}
                           onChange={(e) => setForm((f) => ({ ...f, name: lettersOnly(e.target.value) }))}
                           autoComplete="name" maxLength={200}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
+                          className="w-full pl-10 pr-4 py-3 rounded-lg bg-white border border-gray-300 text-base sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                         />
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="volunteer-email" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="volunteer-email" className="block text-sm font-semibold text-brand-black mb-2">
                         Email <span className="text-brand-red">*</span>
                       </label>
                       <div className="relative">
@@ -282,7 +227,7 @@ export default function GetInvolvedPage() {
                           type="email" required
                           placeholder="you@example.com"
                           value={form.email} onChange={set('email')}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
+                          className="w-full pl-10 pr-4 py-3 rounded-lg bg-white border border-gray-300 text-base sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                         />
                       </div>
                     </div>
@@ -291,8 +236,8 @@ export default function GetInvolvedPage() {
                   {/* Phone + Availability */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label htmlFor="volunteer-phone" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                        Phone Number
+                      <label htmlFor="volunteer-phone" className="block text-sm font-semibold text-brand-black mb-2">
+                        Phone number
                       </label>
                       <div className="relative">
                         <FiPhone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -304,12 +249,12 @@ export default function GetInvolvedPage() {
                           onChange={(e) => setForm((f) => ({ ...f, phone: phoneOnly(e.target.value) }))}
                           inputMode="tel" autoComplete="tel"
                           pattern={PHONE_PATTERN} title={PHONE_TITLE}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
+                          className="w-full pl-10 pr-4 py-3 rounded-lg bg-white border border-gray-300 text-base sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                         />
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="volunteer-availability" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                      <label htmlFor="volunteer-availability" className="block text-sm font-semibold text-brand-black mb-2">
                         Availability
                       </label>
                       <div className="relative">
@@ -317,7 +262,7 @@ export default function GetInvolvedPage() {
                         <select
                           id="volunteer-availability"
                           value={form.availability} onChange={set('availability')}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all appearance-none"
+                          className="w-full pl-10 pr-4 py-3 rounded-lg bg-white border border-gray-300 text-base sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all appearance-none"
                         >
                           <option value="">Select availability</option>
                           {AVAILABILITY.map((a) => (
@@ -330,8 +275,8 @@ export default function GetInvolvedPage() {
 
                   {/* Area of interest */}
                   <div>
-                    <p id="volunteer-area" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                      Area of Interest
+                    <p id="volunteer-area" className="block text-sm font-semibold text-brand-black mb-2">
+                      Area of interest
                     </p>
                     <div role="group" aria-labelledby="volunteer-area" className="flex flex-wrap gap-2">
                       {AREAS.map((a) => {
@@ -344,13 +289,13 @@ export default function GetInvolvedPage() {
                             aria-pressed={active}
                             onClick={() => setForm((f) => ({ ...f, area: a.value }))}
                             className={
-                              'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border-2 transition-all duration-150 cursor-pointer ' +
+                              'inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-full text-sm font-semibold border transition-colors cursor-pointer ' +
                               (active
                                 ? 'bg-brand-navy border-brand-navy text-white'
-                                : 'bg-white border-gray-200 text-gray-600 hover:border-brand-navy hover:text-brand-navy')
+                                : 'bg-white border-gray-300 text-gray-700 hover:border-brand-navy hover:text-brand-navy')
                             }
                           >
-                            <Icon className="w-3 h-3" />
+                            <Icon className="w-4 h-4" aria-hidden="true" />
                             {a.label}
                           </button>
                         );
@@ -360,7 +305,7 @@ export default function GetInvolvedPage() {
 
                   {/* Message */}
                   <div>
-                    <label htmlFor="volunteer-message" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label htmlFor="volunteer-message" className="block text-sm font-semibold text-brand-black mb-2">
                       Why do you want to volunteer?{' '}
                       <span className="text-brand-red">*</span>
                     </label>
@@ -371,7 +316,7 @@ export default function GetInvolvedPage() {
                         required rows={4} maxLength={5000}
                         placeholder="Tell us about yourself and your motivation to volunteer…"
                         value={form.message} onChange={set('message')}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all resize-none"
+                        className="w-full pl-10 pr-4 py-3 rounded-lg bg-white border border-gray-300 text-base sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all resize-none"
                       />
                     </div>
                   </div>
@@ -386,7 +331,7 @@ export default function GetInvolvedPage() {
 
                   <button
                     type="submit" disabled={loading}
-                    className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-full bg-brand-red hover:bg-brand-red-dark text-white font-bold text-sm shadow-[0_4px_18px_rgba(217,38,38,0.3)] hover:shadow-[0_8px_25px_rgba(217,38,38,0.4)] transition-all duration-300 disabled:opacity-70 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] py-3.5 px-6 rounded-full bg-brand-red hover:bg-brand-red-dark text-white font-semibold text-base transition-colors disabled:opacity-70 cursor-pointer"
                   >
                     {loading ? (
                       <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -399,14 +344,12 @@ export default function GetInvolvedPage() {
                   </button>
                 </form>
               )}
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
-      <PageInfo page="get-involved" className="bg-gray-50" />
-      <CtaBanner />
+      <PageInfo page="get-involved" />
     </main>
   );
 }

@@ -5,23 +5,23 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_POSTS, INSTAGRAM_URL } from '@/lib/instagra
 
 export default function InstagramSection() {
   return (
-    <section className="py-14 sm:py-20 bg-gray-50">
+    <section className="py-16 sm:py-24 bg-white">
       <div className="container-site">
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
           <SectionLabel className="justify-center">Instagram</SectionLabel>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-black tracking-tight mt-2 mb-4">
-            From Our <span className="text-brand-orange">Instagram</span>
+          <h2 className="text-3xl sm:text-4xl font-semibold text-brand-black tracking-tight leading-tight mb-3">
+            From our Instagram
           </h2>
-          <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-6">
+          <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-6">
             Tap a picture to open it on Instagram.
           </p>
           <a
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex max-w-full items-center gap-2.5 min-h-11 px-5 py-2.5 rounded-full bg-[#222A59] hover:bg-[#2e3870] text-white text-sm font-bold transition-colors"
+            className="inline-flex max-w-full items-center gap-2 min-h-11 text-base font-semibold text-brand-black underline-offset-4 hover:underline"
           >
-            <FiInstagram className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <FiInstagram className="w-5 h-5 shrink-0 text-brand-orange" aria-hidden="true" />
             <span className="break-all">Follow us on Instagram<span className="sr-only">: {INSTAGRAM_HANDLE}</span></span>
           </a>
         </div>
@@ -33,7 +33,7 @@ export default function InstagramSection() {
                 href={`https://www.instagram.com/${post.type}/${post.code}/`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative block overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm hover:shadow-lg transition-shadow"
+                className="relative block overflow-hidden rounded-xl bg-gray-100 hover:opacity-90 transition-opacity"
               >
                 <Image
                   src={`/assets/instagram/${post.code}.jpg`}

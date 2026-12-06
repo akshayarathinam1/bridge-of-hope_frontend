@@ -1,5 +1,3 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionLabel from '@/components/ui/SectionLabel';
 import PageInfo from '@/components/sections/PageInfo';
@@ -8,7 +6,6 @@ import { CAMPAIGN_PERIOD } from '@/lib/campaign';
 import { apiFetch } from '@/lib/api';
 import { FALLBACK_PROGRAM_LINKS, PROGRAM_REVALIDATE } from '@/lib/programs';
 import type { ProgramListItem } from '@/types/api';
-import { FiArrowUpRight } from 'react-icons/fi';
 import ProgramCards from './_components/ProgramCards';
 import { SITE_IMAGES } from '@/lib/images';
 import JsonLd from '@/components/JsonLd';
@@ -54,40 +51,23 @@ export default async function ProgramsPage() {
         breadcrumb="Programmes"
       />
 
-      {/* ── PROGRAMS SECTION ────────────────────────────────────────────── */}
-      <section className="py-20 sm:py-28 bg-white">
+      <section className="py-16 sm:py-24 bg-white">
         <div className="container-site">
-
-          {/* Section header */}
-          <div className="max-w-2xl mx-auto text-center mb-16 sm:mb-20">
-            <SectionLabel>Our Programmes</SectionLabel>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-brand-black mt-3 mb-5 leading-tight">
-              Starting now,{' '}
-              <span className="text-brand-orange">and planned next</span>
+          <div className="max-w-2xl mb-12 sm:mb-16">
+            <SectionLabel>Our programmes</SectionLabel>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-brand-black leading-tight mb-3">
+              One thing done properly first
             </h2>
-            <p className="text-gray-500 text-base sm:text-lg leading-relaxed">
+            <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
               We would rather do one thing properly than promise six. Blind children come first. The other five are our plans.
             </p>
           </div>
 
-          {/* Client animated card grid */}
           <ProgramCards programs={[BLIND_PROGRAM, ...programs]} />
-
-          {/* CTA */}
-          <div className="flex justify-center mt-12">
-            <Link
-              href="/donate"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-brand-red text-white font-bold text-sm shadow-lg hover:bg-brand-red-dark hover:-translate-y-0.5 transition-all duration-200"
-            >
-              <span>Support blind children</span>
-              <FiArrowUpRight className="w-5 h-5" />
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* ── CTA BANNER ──────────────────────────────────────────────────── */}
-      <PageInfo page="programs" className="bg-gray-50" />
+      <PageInfo page="programs" className="bg-gray-50/70" />
       <CtaBanner title="Help us get the first one right." label="Support blind children" />
     </main>
   );

@@ -2,13 +2,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { FiArrowLeft, FiArrowUpRight, FiCheckCircle } from 'react-icons/fi';
+import { FiArrowLeft, FiArrowRight, FiCheck } from 'react-icons/fi';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionLabel from '@/components/ui/SectionLabel';
 import Button from '@/components/ui/Button';
-import ProgramIcon from '@/components/ui/ProgramIcon';
 import PageInfo from '@/components/sections/PageInfo';
-import CtaBanner from '@/components/sections/CtaBanner';
 import { apiFetch } from '@/lib/api';
 import {
   DEFAULT_PROGRAM_EXTRAS,
@@ -94,112 +92,84 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
         ])}
       />
 
-      {/* ── PAGE HEADER ─────────────────────────────────────────────── */}
       <PageHeader title={extras.pageHeading ?? program.name} subtitle={program.tagline} breadcrumb={program.name} />
 
-      {/* ── HERO SPLIT ──────────────────────────────────────────────── */}
-      <section className="py-20 sm:py-28 bg-white">
+      <section className="py-16 sm:py-24 bg-white">
         <div className="container-site">
+          <Link
+            href="/programs"
+            className="inline-flex items-center gap-2 mb-8 sm:mb-10 text-sm font-semibold text-gray-500 hover:text-brand-black transition-colors"
+          >
+            <FiArrowLeft className="w-4 h-4" aria-hidden="true" />
+            All programmes
+          </Link>
 
-          {/* Back link */}
-          <div className="mb-10">
-            <Link
-              href="/programs"
-              className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-brand-red transition-colors"
-            >
-              <FiArrowLeft className="w-3.5 h-3.5" />
-              Back to Programmes
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
-
-            {/* Left — Copy */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div>
-              <SectionLabel>{program.name}</SectionLabel>
-              <h2 className="text-4xl sm:text-5xl font-black tracking-tight text-brand-black leading-[1.1] mt-3 mb-6">
+              <SectionLabel>Planned: {program.name}</SectionLabel>
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-brand-black leading-tight mb-5">
                 {lead && <>{lead}{' '}</>}
                 <span className="text-brand-orange">{highlight}</span>
               </h2>
               {extras.plan && (
-                <p className="text-gray-700 text-base sm:text-lg leading-relaxed mb-5">{extras.plan}</p>
+                <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-8">{extras.plan}</p>
               )}
               {!extras.plan && program.description && (
-                <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-10 whitespace-pre-line">
+                <p className="text-gray-600 text-base sm:text-lg leading-relaxed mb-8 whitespace-pre-line">
                   {program.description}
                 </p>
               )}
 
-              {/* Focus Areas */}
               {extras.focusAreas.length > 0 && (
-                <div className="mb-10">
-                  <h3 className="text-xs uppercase tracking-widest font-extrabold text-gray-400 mb-5">
-                    What we plan to focus on
-                  </h3>
-                  <ul className="space-y-4">
-                    {extras.focusAreas.map((label, i) => (
-                      <li key={label} className="flex items-center gap-4">
-                        <span className="text-[11px] font-black text-brand-red/60 w-6 flex-shrink-0 tabular-nums">
-                          {String(i + 1).padStart(2, '0')}
-                        </span>
-                        <div className="flex items-center gap-3">
-                          <FiCheckCircle className="w-4 h-4 text-brand-red flex-shrink-0" />
-                          <span className="text-sm sm:text-base text-gray-700 font-medium">{label}</span>
-                        </div>
+                <div className="mb-8">
+                  <h3 className="text-base font-semibold text-brand-black mb-4">What we plan to focus on</h3>
+                  <ul className="space-y-3">
+                    {extras.focusAreas.map((label) => (
+                      <li key={label} className="flex items-start gap-3 text-base text-gray-600">
+                        <FiCheck className="w-5 h-5 mt-0.5 text-brand-orange flex-shrink-0" aria-hidden="true" />
+                        {label}
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              {/* Program stats from the dashboard */}
               {stats.length > 0 && (
-                <div className="grid grid-cols-3 gap-4 mb-10">
+                <dl className="grid grid-cols-3 gap-4 mb-8 border-y border-gray-200 py-5">
                   {stats.map((stat) => (
-                    <div key={stat.id} className="bg-gray-50 border border-gray-100 rounded-2xl px-4 py-4 text-center">
-                      <p className="text-xl sm:text-2xl font-black text-brand-black mb-0.5">{stat.value}</p>
-                      <p className="text-[11px] text-gray-500 font-medium leading-tight">{stat.label}</p>
+                    <div key={stat.id}>
+                      <dd className="text-2xl font-semibold text-brand-black">{stat.value}</dd>
+                      <dt className="text-sm text-gray-500 leading-snug">{stat.label}</dt>
                     </div>
                   ))}
-                </div>
+                </dl>
               )}
 
-              <div className="flex flex-wrap items-center gap-4">
-                <Button href={primary.href} size="lg">
-                  <span>{primary.label}</span>
-                  <FiArrowUpRight className="w-5 h-5" />
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-8">
+                <Button href={primary.href} size="lg" className="w-full sm:w-auto">
+                  {primary.label}
                 </Button>
                 {secondary && (
-                  <Button href={secondary.href} variant="outline" size="lg">
-                    <span>{secondary.label}</span>
-                  </Button>
+                  <Link
+                    href={secondary.href}
+                    className="inline-flex items-center gap-2 text-base font-semibold text-brand-black underline-offset-4 hover:underline"
+                  >
+                    {secondary.label}
+                    <FiArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
                 )}
               </div>
             </div>
 
-            {/* Right — Image */}
-            <div className="relative">
-              <div className="relative h-[400px] sm:h-[500px] w-full rounded-3xl overflow-hidden shadow-2xl">
-                <Image
-                  src={photo.src}
-                  alt={photo.alt || program.name}
-                  fill
-                  priority
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 48vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-
-                {/* Floating badge */}
-                <div className="absolute top-5 left-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#222A59] text-white text-[11px] font-extrabold uppercase tracking-wider shadow-lg">
-                  <ProgramIcon icon={program.icon} className="w-3.5 h-3.5" />
-                  {program.name}
-                </div>
-              </div>
-
-              {/* Decorative accent */}
-              <div className="absolute -bottom-4 -right-4 w-28 h-28 rounded-3xl bg-brand-red/8 -z-10" />
-              <div className="absolute -top-4 -left-4 w-20 h-20 rounded-full bg-amber-100/60 -z-10" />
+            <div className="relative aspect-[4/3] lg:aspect-[4/5] w-full rounded-xl overflow-hidden bg-gray-100">
+              <Image
+                src={photo.src}
+                alt={photo.alt || program.name}
+                fill
+                priority
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 48vw"
+              />
             </div>
           </div>
         </div>
@@ -208,39 +178,29 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
       {/* Programmes added later in the dashboard have no block. */}
       {Object.hasOwn(PAGE_INFO, program.slug) && <PageInfo page={program.slug as PageInfoKey} />}
 
-      {/* ── CTA STRIP ───────────────────────────────────────────────── */}
-      <section className="py-16 sm:py-20 bg-gray-50 border-y border-gray-100">
-        <div className="container-site">
-          <div className="max-w-2xl mx-auto text-center">
-            <SectionLabel>Make a Difference</SectionLabel>
-            <h2 className="text-3xl sm:text-4xl font-black text-brand-black tracking-tight mt-3 mb-4 leading-tight">
-              {extras.cta.lead}{' '}
-              <span className="text-brand-orange">{extras.cta.highlight}</span>
-            </h2>
-            <p className="text-gray-500 text-base sm:text-lg leading-relaxed mb-8 max-w-lg mx-auto">
-              {extras.cta.text}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Button href={primary.href} size="lg">
-                <span>{primary.label}</span>
-                <FiArrowUpRight className="w-5 h-5" />
-              </Button>
-              {secondary && (
-                <Button href={secondary.href} variant="outline" size="lg">
-                  <span>{secondary.label}</span>
-                </Button>
-              )}
-              <Button href="/programs" variant="outline" size="lg">
-                <span>View All Programmes</span>
-                <FiArrowUpRight className="w-5 h-5" />
-              </Button>
-            </div>
+      {/* The programme has not started, so the page ends by pointing to the live campaign, not by asking to fund this one. */}
+      <section className="py-16 sm:py-24 bg-gray-50/70">
+        <div className="container-site max-w-3xl">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-brand-black tracking-tight leading-tight mb-3">
+            {program.name} has not started yet
+          </h2>
+          <p className="text-base sm:text-lg text-gray-600 leading-relaxed mb-8">
+            Right now we are focused on blind children in Chennai. You can help there today, or read about our other plans.
+          </p>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-8">
+            <Button href="/programs/blind-children" size="lg" className="w-full sm:w-auto">
+              Help blind children
+            </Button>
+            <Link
+              href="/programs"
+              className="inline-flex items-center gap-2 text-base font-semibold text-brand-black underline-offset-4 hover:underline"
+            >
+              See all our plans
+              <FiArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
-
-      {/* ── CTA BANNER ───────────────────────────────────────────────── */}
-      <CtaBanner />
     </main>
   );
 }
