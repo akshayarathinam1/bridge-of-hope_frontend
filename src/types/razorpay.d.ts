@@ -1,6 +1,6 @@
 /* ─── Razorpay Checkout SDK type declarations ───────────────────────────────
-   The Razorpay JS SDK (loaded via <Script src="https://checkout.razorpay.com/v1/checkout.js">)
-   attaches itself to `window.Razorpay`. These declarations let TypeScript
+   The Razorpay JS SDK (loaded on demand by src/lib/razorpay.ts from
+   https://checkout.razorpay.com/v1/checkout.js) attaches itself to `window.Razorpay`. These declarations let TypeScript
    know the shape of that global so we can call it from client components
    without casting to `any`.
    ─────────────────────────────────────────────────────────────────────────── */

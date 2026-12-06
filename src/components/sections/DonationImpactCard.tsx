@@ -9,18 +9,13 @@ import { DeadlineNote } from '@/components/CampaignDeadline';
 import SectionLabel from "@/components/ui/SectionLabel";
 import {
   FiArrowLeft,
-  FiX,
   FiLock,
-  FiAlertCircle,
 } from "react-icons/fi";
 import { SITE_IMAGES } from '@/lib/images';
-import { apiMutate } from "@/lib/api";
-import { friendlyPaymentError, NETWORK_ERROR_MESSAGE, VERIFY_ERROR_MESSAGE } from "@/lib/paymentErrors";
-import { isValidEmail, rememberReceiptEmail, suggestEmailFix } from "@/lib/emailCheck";
+import { saveCheckoutDraft } from "@/lib/checkoutDraft";
+import { isValidEmail, suggestEmailFix } from "@/lib/emailCheck";
 import { digitsOnly, lettersOnly, phoneOnly, PHONE_PATTERN, PHONE_TITLE } from "@/lib/inputFilters";
-import { isBankTransferMode } from "@/lib/payments";
 import UpdatesConsent from "@/components/ui/UpdatesConsent";
-import BankTransferDetails from "@/components/sections/BankTransferDetails";
 import {
   BLIND_CAMPAIGN_SLUG,
   DEFAULT_AMOUNT,
@@ -31,7 +26,6 @@ import {
   giftLabelFor,
   giftsPriced,
 } from "@/lib/campaign";
-import type { BankTransferResponse, CreateOrderResponse, VerifyResponse } from "@/types/api";
 
 /* `id` is the backend campaign slug (see seed_dev.py and the admin dashboard's causes). */
 const CAUSES = [
@@ -46,7 +40,7 @@ const MIN_AMOUNT = 100;
 const MAX_AMOUNT = 10_00_000;
 const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
-type Step = "step1" | "step2" | "bank" | "failed";
+type Step = "step1" | "step2";
 
 export default function DonationImpactCard() {
   const router = useRouter();
@@ -67,10 +61,8 @@ export default function DonationImpactCard() {
   const [claimTax, setClaimTax] = useState<boolean>(false);
   const [panNumber, setPanNumber] = useState<string>("");
 
-  // Step 3 / payment State
+  // Set while moving on to /donate/checkout
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
-  const [error, setError] = useState<string>("");
-  const [bankDonation, setBankDonation] = useState<{ id: string; reference: string; amount: number } | null>(null);
 
   const amount = isCustom ? Number(customAmount) || 0 : selectedAmount;
   const amountValid = amount >= MIN_AMOUNT && amount <= MAX_AMOUNT;
@@ -84,123 +76,26 @@ export default function DonationImpactCard() {
   const phoneValid = !mobile || new RegExp(`^${PHONE_PATTERN}$`).test(mobile);
   const detailsValid = fullName.trim().length > 0 && emailValid && panValid && phoneValid;
 
-  /** Temporary launch flow: record the pledge on the backend, then show our bank details. */
-  const recordBankTransfer = async () => {
-    setIsProcessing(true);
-    setError("");
-    const { data, status } = await apiMutate<BankTransferResponse>(
-      "/donations/bank-transfer/",
-      {
-        full_name: fullName.trim(),
-        email: email.trim(),
-        phone: mobile.replace(/\s+/g, "") || undefined,
-        pan_number: claimTax ? panNumber : undefined,
-        amount,
-        campaign_slug: cause,
-        wants_updates: wantsUpdates,
-      },
-      "POST",
-      { "Idempotency-Key": crypto.randomUUID() },
-    );
-    setIsProcessing(false);
-    if (status === 429) {
-      setError("Too many attempts. Please wait a moment and try again.");
-      setStep("failed");
-    } else if (!data.success) {
-      setError(data.message ?? "We couldn't record your donation. Please try again.");
-      setStep("failed");
-    } else {
-      rememberReceiptEmail(email.trim());
-      setBankDonation({ id: data.donation_id, reference: data.reference_code, amount: data.amount_paise / 100 });
-      setStep("bank");
-    }
-  };
-
-  /** Create a real order on the backend, open Razorpay Checkout, then verify the payment. */
-  const handlePayNow = async () => {
+  /** Hand the gift to the review page; the Razorpay order is created there, when the donor presses Pay. */
+  const handleContinue = () => {
     if (isProcessing || !amountValid || !detailsValid) return;
-    if (isBankTransferMode) {
-      await recordBankTransfer();
-      return;
-    }
-    if (typeof window === "undefined" || !window.Razorpay) {
-      setError("The payment window is still loading. Please try again in a moment.");
-      setStep("failed");
-      return;
-    }
     setIsProcessing(true);
-    setError("");
-
-    const fail = (message: string) => {
-      setError(message);
-      setIsProcessing(false);
-      setStep("failed");
-    };
-
-    try {
-      const { data: order, status: orderStatus } = await apiMutate<CreateOrderResponse>(
-        "/donations/create-order/",
-        {
-          full_name: fullName.trim(),
-          email: email.trim(),
-          phone: mobile.replace(/\s+/g, "") || undefined,
-          pan_number: claimTax ? panNumber : undefined,
-          amount,
-          campaign_slug: cause,
-          wants_updates: wantsUpdates,
-        },
-        "POST",
-        { "Idempotency-Key": crypto.randomUUID() },
-      );
-
-      if (orderStatus === 429) {
-        fail("Too many attempts. Please wait a moment and try again.");
-        return;
-      }
-      if (!order.success || !order.razorpay_order_id) {
-        fail(order.message ?? "We couldn't start your payment. You haven't been charged. Please try again.");
-        return;
-      }
-
-      const rzp = new window.Razorpay({
-        key: order.razorpay_key_id,
-        order_id: order.razorpay_order_id,
-        amount: order.amount_paise,
-        currency: "INR",
-        name: "Bridge of Hope Foundation",
-        description: `Donation – ${selectedCauseLabel}`,
-        prefill: {
-          name: order.donor.name,
-          email: order.donor.email,
-          contact: order.donor.phone || mobile.replace(/\s+/g, ""),
-        },
-        theme: { color: "#D92626" },
-        modal: {
-          ondismiss: () => setIsProcessing(false),
-        },
-        handler: async (response) => {
-          try {
-            const { data: verify } = await apiMutate<VerifyResponse>("/donations/verify/", {
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            });
-            if (verify.success) {
-              rememberReceiptEmail(order.donor.email ?? email);
-              router.push(`/donate/thank-you?donation_id=${verify.donation_id ?? order.donation_id}`);
-            } else {
-              fail(verify.message ?? VERIFY_ERROR_MESSAGE);
-            }
-          } catch {
-            fail(VERIFY_ERROR_MESSAGE);
-          }
-        },
-      });
-      rzp.on("payment.failed", (resp) => fail(friendlyPaymentError(resp)));
-      rzp.open();
-    } catch {
-      fail(NETWORK_ERROR_MESSAGE);
-    }
+    const isBlind = cause === BLIND_CAMPAIGN_SLUG;
+    saveCheckoutDraft({
+      causeKey: isBlind ? "blind-children" : cause,
+      campaignSlug: cause,
+      programName: selectedCauseLabel,
+      amount,
+      giftLabel: isCustom ? "" : giftLabelFor(selectedAmount),
+      name: fullName.trim(),
+      email: email.trim(),
+      phone: mobile.replace(/\s+/g, ""),
+      wantsUpdates,
+      panNumber: claimTax ? panNumber : undefined,
+      // /donate only offers the blind children gifts; other causes are edited back here.
+      editHref: isBlind ? undefined : "/#donate-section",
+    });
+    router.push("/donate/checkout");
   };
 
   return (
@@ -447,11 +342,7 @@ export default function DonationImpactCard() {
                               ?
                             </p>
                           ) : (
-                            <p className="text-gray-500">
-                              {isBankTransferMode
-                                ? "Your receipt will be emailed here once we confirm your transfer."
-                                : "Your receipt will be emailed here right after payment."}
-                            </p>
+                            <p className="text-gray-500">Your receipt will be emailed here right after payment.</p>
                           )}
                         </div>
                       </div>
@@ -518,7 +409,7 @@ export default function DonationImpactCard() {
                     </div>
                   </div>
 
-                  {/* Step 2 Actions: pay straight away in Razorpay Checkout */}
+                  {/* Step 2 Actions: on to the review & pay page */}
                   <div className="pt-3">
                     <p className="mb-3 text-center text-[11px] text-gray-500">
                       Donating <span className="font-bold text-brand-black">{formattedAmount}</span> to{" "}
@@ -537,7 +428,7 @@ export default function DonationImpactCard() {
                       <button
                         type="button"
                         onClick={() => {
-                          if (detailsValid) handlePayNow();
+                          if (detailsValid) handleContinue();
                           else setEmailTouched(true);
                         }}
                         disabled={!detailsValid || isProcessing}
@@ -546,95 +437,17 @@ export default function DonationImpactCard() {
                         {isProcessing ? (
                           <span className="flex items-center gap-2">
                             <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                            <span>Processing…</span>
+                            <span>Opening checkout…</span>
                           </span>
                         ) : (
-                          <span>
-                            {isBankTransferMode ? `Proceed to Pay ${formattedAmount} (QR / UPI) →` : `Donate ${formattedAmount} Securely →`}
-                          </span>
+                          <span>Continue to pay {formattedAmount} →</span>
                         )}
                       </button>
                     </div>
                     <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
-                      <FiLock className="w-3 h-3 text-emerald-600 flex-shrink-0" />
-                      <span>
-                        {isBankTransferMode
-                          ? "Pay via UPI QR (GPay, PhonePe, Paytm) or bank transfer."
-                          : "Pay securely with UPI, card or net banking via Razorpay."}
-                      </span>
+                      <FiLock className="w-3 h-3 text-emerald-600 flex-shrink-0" aria-hidden="true" />
+                      <span>You can check everything before you pay. UPI, card or net banking via Razorpay.</span>
                     </p>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* ─────────────────────────────────────────────────────────────
-                  BANK TRANSFER — temporary launch flow
-              ───────────────────────────────────────────────────────────── */}
-              {step === "bank" && bankDonation && (
-                <motion.div
-                  key="bank"
-                  initial={{ opacity: 0, x: -15 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 15 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <BankTransferDetails
-                    donationId={bankDonation.id}
-                    referenceCode={bankDonation.reference}
-                    amountInr={bankDonation.amount}
-                    programName={selectedCauseLabel}
-                  />
-                </motion.div>
-              )}
-
-              {/* ─────────────────────────────────────────────────────────────
-                  PAYMENT FAILED
-              ───────────────────────────────────────────────────────────── */}
-              {step === "failed" && (
-                <motion.div
-                  key="failed"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col flex-1 justify-between text-center py-4"
-                >
-                  <div>
-                    <div className="w-14 h-14 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center mb-3">
-                      <FiX className="w-7 h-7 stroke-[3]" />
-                    </div>
-
-                    <h3 className="text-xl font-black text-brand-black mb-1">
-                      {isBankTransferMode ? "Donation Not Recorded" : "Payment Not Completed"}
-                    </h3>
-                    <p
-                      role="alert"
-                      className="flex items-start justify-center gap-1.5 text-xs sm:text-sm text-gray-600 max-w-xs mx-auto mb-6 leading-relaxed"
-                    >
-                      <FiAlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-500" />
-                      <span>{error || "We couldn't complete your donation. Please try again."}</span>
-                    </p>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={handlePayNow}
-                      disabled={isProcessing}
-                      className="w-full py-3 rounded-full bg-brand-red hover:bg-brand-red-dark disabled:opacity-70 text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
-                    >
-                      {isProcessing ? "Processing…" : "Try Again"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setError("");
-                        setStep("step2");
-                      }}
-                      disabled={isProcessing}
-                      className="w-full py-2.5 rounded-full border-2 border-gray-200 text-brand-black text-xs font-bold hover:bg-gray-50 transition-colors"
-                    >
-                      Edit Details
-                    </button>
                   </div>
                 </motion.div>
               )}

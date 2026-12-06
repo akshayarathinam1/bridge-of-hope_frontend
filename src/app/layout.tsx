@@ -9,7 +9,6 @@ import { BLIND_CAMPAIGN_SLUG } from "@/lib/campaign";
 import { fetchFundraiserStatus } from "@/lib/fundraisers";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import LiveContentRefresh from "@/components/LiveContentRefresh";
-import { isBankTransferMode } from "@/lib/payments";
 import JsonLd from "@/components/JsonLd";
 import { ORGANIZATION_JSON_LD, SITE_NAME, SITE_URL } from "@/lib/seo";
 
@@ -86,14 +85,7 @@ export default async function RootLayout({
         </CampaignDeadlineProvider>
         <WhatsAppButton />
         <LiveContentRefresh />
-
-        {/* Razorpay Checkout SDK — loaded lazily, and not at all while donations go by bank transfer */}
-        {!isBankTransferMode && (
-          <Script
-            src="https://checkout.razorpay.com/v1/checkout.js"
-            strategy="lazyOnload"
-          />
-        )}
+        {/* Razorpay Checkout is loaded only on /donate/checkout, when the donor presses Pay (src/lib/razorpay.ts). */}
       </body>
     </html>
   );

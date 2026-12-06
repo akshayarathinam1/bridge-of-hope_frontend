@@ -56,12 +56,12 @@ export const PAGE_INFO = {
   donate: {
     title: 'Questions about donating online',
     items: [
-      { title: 'How can I pay?', text: 'Scan our UPI QR code with GPay, PhonePe, Paytm or another UPI app. The payment page also shows the steps after you pay.' },
+      { title: 'How can I pay?', text: 'Online with UPI (GPay, PhonePe, Paytm and others), a debit or credit card, or netbanking. You check your donation on a review page before you pay.' },
       { title: 'Can I choose my own amount?', text: 'Yes. Pick one of the amounts shown, or type your own in the custom amount box.' },
       { title: 'What is in a starter pack?', text: 'A white cane, a Braille kit and an eye check-up for one visually impaired child.' },
-      { title: 'How do I pay safely?', text: 'Check the name in your UPI app before you pay. Never share your UPI PIN or an OTP. You do not need a PIN to receive money.' },
+      { title: 'How do I pay safely?', text: 'Payments go through Razorpay’s secure window; we never see your card number or UPI PIN. Never share your PIN or an OTP with anyone, including us.' },
       { title: 'How will I know how my gift was used?', text: 'Tick the updates box on the form. After each handover, we will also post the bills on our Updates page.' },
-      { title: 'Can I get a receipt?', text: 'Yes. Use the receipt form and add your email. This is a payment receipt.' },
+      { title: 'Can I get a receipt?', text: 'Yes. It is emailed to you right after your payment. This is a payment receipt.' },
       { title: 'What if I pay twice by mistake?', text: 'Message us on WhatsApp at +91 98849 35959 with the payment details.' },
     ],
     links: [BLIND, UPDATES, CONTACT],

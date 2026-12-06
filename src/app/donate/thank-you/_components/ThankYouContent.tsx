@@ -14,7 +14,6 @@ import {
 import type { DonationStatusResponse } from '@/types/api';
 import { readReceiptEmail } from '@/lib/emailCheck';
 import { BLIND_CAMPAIGN_SLUG, whatsappShareHref } from '@/lib/campaign';
-import BankTransferDetails from '@/components/sections/BankTransferDetails';
 
 /* sessionStorage never changes while this page is open, so there is nothing to subscribe to. */
 const subscribeNoop = () => () => {};
@@ -112,7 +111,7 @@ export default function ThankYouContent() {
     );
   }
 
-  /* ── Bank transfer awaiting confirmation ─────────────────────────────── */
+  /* ── Bank transfer awaiting confirmation (pledges made before online payments) ── */
   if (status.payment_method === 'bank_transfer' && status.status === 'created') {
     const amountLabel = `₹${status.amount_inr.toLocaleString('en-IN')}`;
     return (
@@ -146,22 +145,15 @@ export default function ThankYouContent() {
         </div>
 
         {status.reference_code && (
-          <details className="group bg-white border border-gray-100 rounded-3xl shadow-[0_4px_40px_-8px_rgba(0,0,0,0.10)] mb-8">
-            <summary className="cursor-pointer list-none px-6 py-4 text-sm font-bold text-brand-black flex items-center justify-between">
-              Haven&apos;t paid yet? Open QR code &amp; payment details
-              <span className="text-gray-400 transition-transform group-open:rotate-180">⌄</span>
-            </summary>
-            <div className="px-6 pb-6 sm:px-7">
-              <BankTransferDetails
-                donationId={status.donation_id}
-                referenceCode={status.reference_code}
-                amountInr={status.amount_inr}
-                programName={status.campaign}
-                showDoneButton={false}
-                initialUtrSubmitted={Boolean(status.bank_reference_submitted)}
-              />
-            </div>
-          </details>
+          <p className="mb-8 text-center text-sm text-gray-600">
+            Your reference code is{' '}
+            <span className="font-mono font-semibold text-brand-black">{status.reference_code}</span>. If you
+            haven&apos;t paid yet, you can{' '}
+            <Link href="/donate" className="font-semibold text-brand-navy underline underline-offset-2">
+              donate online instead
+            </Link>
+            .
+          </p>
         )}
 
         <p className="text-center text-xs text-gray-400">
@@ -186,7 +178,7 @@ export default function ThankYouContent() {
           Your payment did not go through. No amount has been charged. Please try again.
         </p>
         <Link
-          href="/donate"
+          href="/donate/checkout"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-red text-white text-sm font-bold hover:bg-brand-red-dark transition-colors"
         >
           Try Again

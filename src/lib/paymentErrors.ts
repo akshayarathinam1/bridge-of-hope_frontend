@@ -1,11 +1,5 @@
 /* Donor-friendly wording for payment errors. Raw gateway text is never shown. */
 
-export const NETWORK_ERROR_MESSAGE =
-  "We couldn't reach our servers. Please check your internet connection and try again.";
-
-export const VERIFY_ERROR_MESSAGE =
-  "We couldn't confirm your payment just yet. If money was deducted from your account, please don't pay again. Contact us and we'll sort it out.";
-
 const DEFAULT_FAILURE =
   "Your payment didn't go through. You haven't been charged. Please try again or use a different payment method.";
 

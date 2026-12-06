@@ -1,5 +1,3 @@
-import { isBankTransferMode } from '@/lib/payments';
-
 /**
  * Privacy, terms and refund pages.
  *
@@ -48,9 +46,7 @@ export const POLICIES: Policy[] = [
         heading: 'What we collect',
         bullets: [
           'When you donate: your name, email address, the amount and the cause, and your phone number if you give it.',
-          isBankTransferMode
-            ? 'When you pay by UPI or bank transfer: the reference code we give you and the transaction ID (UTR) if you send it to us. Your payment details also appear in our bank statement.'
-            : 'When you pay online: the payment ID, the payment method and whether the payment succeeded. Razorpay collects your card, UPI or bank details. We do not receive your full card number or your PIN.',
+          'When you pay online: the payment ID, the payment method and whether the payment succeeded. Razorpay collects your card, UPI or bank details. We do not receive your full card number or your PIN.',
           'When you contact us or volunteer: your name, email address and message, and your phone number, areas of interest and availability if you give them.',
           'For security and to prevent misuse: your IP address with donations and messages, and your browser type with donations.',
           'If you message us on WhatsApp: your number and what you send us.',
@@ -74,7 +70,7 @@ export const POLICIES: Policy[] = [
           'Render (website and server hosting) and Cloudflare (website delivery and security).',
           'Supabase (database) and our file storage provider [Decide: confirm the provider, e.g. Cloudflare R2].',
           'Resend (sending emails).',
-          isBankTransferMode ? 'Our bank and your UPI app (payments).' : 'Razorpay (payments).',
+          'Razorpay (payments).',
           'WhatsApp, if you choose to message us there.',
           '[Decide: keep this line only if error monitoring is switched on] Sentry (technical error reports).',
         ],
@@ -88,7 +84,7 @@ export const POLICIES: Policy[] = [
       {
         heading: 'Cookies and browser storage',
         paragraphs: [
-          'We do not use advertising or analytics cookies. After you donate, your browser keeps your email address for that visit only, so the thank-you page can show where your receipt will go.',
+          'We do not use advertising or analytics cookies. While you donate, your browser keeps the details you entered (name, email address, phone number and amount) in that tab only, so the review page and the thank-you page can show them. They are removed when you close the tab.',
           'Cloudflare may set cookies needed for security. Links to Instagram, Facebook, X and WhatsApp open those services, which have their own privacy policies.',
         ],
       },
@@ -139,9 +135,7 @@ export const POLICIES: Policy[] = [
           'Donations are voluntary. You do not receive goods or services in return.',
           'Donations on this website are one-time payments in Indian rupees. We do not set up automatic repeat payments.',
           'Please give your correct name and email address, and use only money and payment methods you are entitled to use.',
-          isBankTransferMode
-            ? 'Payments by UPI or bank transfer are checked by our team. We email your receipt after we confirm the payment.'
-            : 'We email your receipt after your payment is confirmed.',
+          'We email your receipt after your payment is confirmed.',
           'Gifts from outside India: [Decide: for example "We can accept donations only from Indian citizens, from an Indian bank account". Ask your chartered accountant about FCRA].',
         ],
       },
