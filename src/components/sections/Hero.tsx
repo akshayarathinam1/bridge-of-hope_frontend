@@ -75,13 +75,14 @@ export default function Hero({ hero: saved }: { hero?: HeroSection | null }) {
             <p lang="ta" className="text-base text-white mb-8">{TRUST.tamilLine}</p>
           )}
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-8">
+          {/* Phones: button and link stacked on one centre line, both full width. Wider screens: side by side. */}
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-8">
             <Button href={ctaLink} size="lg" variant="primary" className="w-full sm:w-auto">
               {ctaText}
             </Button>
             <Link
               href="/programs/blind-children"
-              className="inline-flex items-center gap-2 text-base font-semibold text-white underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center justify-center gap-2 text-base font-semibold text-white underline-offset-4 hover:underline sm:justify-start"
             >
               About the campaign
               <FiArrowRight className="w-4 h-4" aria-hidden="true" />
